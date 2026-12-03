@@ -1,8 +1,3 @@
-
-
-
-HTML icon
-index
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3328,9 +3323,8 @@ index
     function handleSmartPaste(raw) {
       if (!raw || raw.trim().length < 15) return;
       const isEditingExisting = Boolean(document.getElementById('edit-spec-id').value);
-      const text = raw.replace(/[​-‍﻿]/g, '').trim();
-      const lines = text.split('
-');
+      const text = raw.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+      const lines = text.split('\n');
       let currentField = null;
       let ingLines = [];
       let stepLines = [];
@@ -3391,10 +3385,8 @@ index
         }
       });
 
-      if (ingLines.length) document.getElementById('import-ingredients').value = ingLines.join('
-');
-      if (stepLines.length) document.getElementById('import-steps').value = stepLines.join('
-');
+      if (ingLines.length) document.getElementById('import-ingredients').value = ingLines.join('\n');
+      if (stepLines.length) document.getElementById('import-steps').value = stepLines.join('\n');
     }
 
     function updateCategoryDropdown(sectionVal, selectedCategory) {
@@ -3717,7 +3709,6 @@ index
         const subItems = allInCat.filter(it => (it.subCategory || '').trim() === subName);
         const meta = getSubGroupMeta(subName, subItems);
 
-        // Identify master dough / base item if present, or standalone master doughs in this sub-group
         const masterItems = subItems.filter(it =>
           meta.masterMatch(it) ||
           (it.subCategory || '').startsWith('0. Master') ||
@@ -3813,7 +3804,6 @@ index
           return a.localeCompare(b);
         });
 
-        // If this category has sub-groups (such as NYC Cookies or Cookie Pies), render clickable Sub-Group cards
         if (distinctSubs.length > 0 && !searchQuery) {
           return `
             <div class="space-y-3 pt-1">
@@ -3848,7 +3838,6 @@ index
           `;
         }
 
-        // Standard flat list for categories without sub-groups (or when searching)
         const sorted = [...catItems].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
         return `
           <div class="space-y-2 pt-1">
@@ -3863,7 +3852,6 @@ index
         `;
       };
 
-      // If user clicked into a specific sub-group (e.g. Base A), render that drilldown view
       if (currentSubGroup) {
         const subCategoryItems = (window.specs || []).filter(
           it => it.section === window.currentSection && (it.subCategory || '').trim() === currentSubGroup
@@ -4511,8 +4499,7 @@ index
         showToast('Paste rows from your Master Purchasing Google Sheet first.', true);
         return;
       }
-      const rows = raw.split('
-').map(r => r.split('	'));
+      const rows = raw.split('\n').map(r => r.split('\t'));
       let updatedCount = 0;
 
       rows.forEach(cols => {
@@ -4595,8 +4582,7 @@ index
       lines.push('----------------------------------------------------');
       lines.push(`TOTAL ESTIMATED ORDER VALUE: ${formatGBP(grandTotal)}`);
       lines.push('----------------------------------------------------');
-      return { text: lines.join('
-'), grandTotal };
+      return { text: lines.join('\n'), grandTotal };
     }
 
     function openOrderSheetModal() {
@@ -4813,10 +4799,8 @@ index
       document.getElementById('import-probe').value = currentModalSpec.probeTemp || '';
       document.getElementById('import-time').value = currentModalSpec.targetTime || '';
       document.getElementById('import-shelf').value = currentModalSpec.shelfLife || '';
-      document.getElementById('import-ingredients').value = (currentModalSpec.ingredients || []).map(i => `${i.name}: ${i.amount || ''} ${i.unit || ''}`.trim()).join('
-');
-      document.getElementById('import-steps').value = (currentModalSpec.steps || []).join('
-');
+      document.getElementById('import-ingredients').value = (currentModalSpec.ingredients || []).map(i => `${i.name}: ${i.amount || ''} ${i.unit || ''}`.trim()).join('\n');
+      document.getElementById('import-steps').value = (currentModalSpec.steps || []).join('\n');
       document.getElementById('smart-paste-box').value = '';
 
       document.getElementById('import-modal').classList.remove('hidden');
@@ -4936,7 +4920,7 @@ index
         ? (getAllCategoriesForSection(currentSec).find(c => c.toLowerCase() === currentCategory) || undefined)
         : undefined;
       updateCategoryDropdown(currentSec, defaultCat);
-      updateSubCategoryDropdown(currentSec, getSelectedCategoryFromModal(), '');
+      updateSubCategoryDropdown(currentSec, getSelectedCategoryFromModal(), currentSubGroup || '');
 
       document.getElementById('import-base-unit').value = '1x Base';
       document.getElementById('import-probe').value = '';
@@ -4971,8 +4955,7 @@ index
         return;
       }
 
-      const parsedIngredients = rawIng.split('
-').filter(Boolean).map(line => {
+      const parsedIngredients = rawIng.split('\n').filter(Boolean).map(line => {
         const clean = line.replace(/^[-•*]\s*/, '').trim();
         const colonIdx = clean.indexOf(':');
         if (colonIdx > 0) {
@@ -4984,8 +4967,7 @@ index
         }
         return { name: clean || 'Ingredient', amount: '', unit: '' };
       });
-      const parsedSteps = rawSteps.split('
-').filter(Boolean).map(line => line.replace(/^\d+[\.\)]?\s*/, '').trim());
+      const parsedSteps = rawSteps.split('\n').filter(Boolean).map(line => line.replace(/^\d+[\.\)]?\s*/, '').trim());
 
       const specId = editId || ('spec-' + Date.now());
       const payload = {
@@ -5067,4 +5049,3 @@ index
   </script>
 </body>
 </html>
-Analysing
