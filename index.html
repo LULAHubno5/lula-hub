@@ -179,7 +179,7 @@
           </div>
           <h3 class="text-base font-black uppercase tracking-wide">Recipes</h3>
           <p class="text-xs text-brand-cream/80 mt-1">
-            Kitchen, bakehouse, NYC Cookies &amp; Cookie Pie batch specs.
+            LULA Kitchen, LULA Bakehouse &amp; LULA Bar — clickable sections &amp; sub-groups.
           </p>
         </button>
 
@@ -810,7 +810,7 @@
     }
 
     const STORAGE_KEYS = {
-      specs: 'lula_hub_specs_v3',
+      specs: 'lula_hub_specs_v6',
       stockState: 'lula_hub_stock_state_v1',
       haccp: 'lula_hub_haccp_v1',
       pin: 'lula_hub_pin_v1'
@@ -820,10 +820,37 @@
     const STORAGE_ZONES = ['Fridges', 'Freezers', 'Dry Store & Chem', 'Barista & Drinks'];
 
     const DEFAULT_CATEGORIES = {
-      recipes: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs', 'Bakes', 'NYC Cookies', 'Cookie Pies'],
+      recipes: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs', 'Bakes', 'NYC Cookies', 'Cookie Pies', 'House Syrups & Cold Foams', 'Espresso & Iced', 'Matcha & Specialty', 'Cocktails & Booze'],
       sops: ['Breakfast', 'Brunch', 'Lunch', 'Sides & Garnishes'],
       barista: ['Espresso & Iced', 'Matcha & Specialty', 'House Syrups & Cold Foams', 'Cocktails & Booze']
     };
+
+    const RECIPE_DEPARTMENTS = [
+      {
+        id: 'kitchen',
+        label: 'LULA Kitchen',
+        badge: 'Hot Line • Prep • Doughs',
+        icon: 'ph-cooking-pot',
+        desc: 'Main Recipes, Sauces & Dressings, Bread & Doughs.',
+        categories: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs']
+      },
+      {
+        id: 'bakehouse',
+        label: 'LULA Bakehouse',
+        badge: '30L Mixer • Bakes • Cookies',
+        icon: 'ph-cookie',
+        desc: 'Bakes, NYC Cookies (Bases A–D + Fillings), and Cookie Pies.',
+        categories: ['Bakes', 'NYC Cookies', 'Cookie Pies']
+      },
+      {
+        id: 'bar',
+        label: 'LULA Bar',
+        badge: 'Barista • Syrups • Drinks',
+        icon: 'ph-coffee',
+        desc: 'House Syrups & Cold Foams, Espresso & Iced, Matcha & Cocktails.',
+        categories: ['House Syrups & Cold Foams', 'Espresso & Iced', 'Matcha & Specialty', 'Cocktails & Booze']
+      }
+    ];
 
     const DEFAULT_SUPPLIERS = {
       brakes: {
@@ -1038,25 +1065,494 @@
     ];
 
     const NYC_COOKIE_FLAVORS = [
-      // ==================== BASE A — GOLDEN VANILLA (21 FLAVOURS) ====================
+      // ==================== CHANEL'S CAKERY DROP (16 COOKIES — 20-COOKIE TUBS) ====================
+      {
+        id: 'nyc-chanel-ferrero',
+        title: 'Ferrero Rocher NYC Cookie',
+        subCategory: 'Base B (Dark Cocoa)',
+        baseUnit: '20 Cookies (~4,420g total | ~221g each)',
+        probeTemp: 'Core: Molten Hazelnut Praline Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Nutella / Hazelnut Praline Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'Roasted Chopped Hazelnuts (150g Dough + 50g Top)', amount: '200g', unit: '' },
+          { name: 'Milk Chocolate Chunks (38%)', amount: '550g', unit: '' },
+          { name: 'Whole Ferrero Rocher Chocolates (Halved — Top Crown)', amount: '20pc', unit: '' }
+        ],
+        steps: [
+          'Freeze Hazelnut Praline Cores: Scoop 20 x 25g dollops of Nutella/hazelnut praline spread (500g total) onto a parchment-lined tray and freeze solid 2+ hours.',
+          'Mix Hazelnut Cocoa Dough: Fold 150g roasted chopped hazelnuts and 550g milk chocolate chunks into 2,915g Master Base B on Speed 1 for 10–15s.',
+          'Stuff & Seal: Scale 20 x ~180g cocoa dough portions, flatten each, wrap tightly around 1 frozen 25g hazelnut core, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Immediately press 1 whole (or halved) Ferrero Rocher and remaining 50g chopped hazelnuts into the warm crown of each cookie.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-reeses',
+        title: "Reese's Peanut Butter Cup NYC Cookie",
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,450g total | ~223g each)',
+        probeTemp: 'Core: Molten Peanut Butter & Chocolate Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Smooth Peanut Butter + 50g Icing Sugar (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'Milk Chocolate Chunks (38%)', amount: '500g', unit: '' },
+          { name: 'Peanut Butter Chips', amount: '250g', unit: '' },
+          { name: "Reese's Peanut Butter Cups (Halved — Top Crown)", amount: '20pc', unit: '' }
+        ],
+        steps: [
+          'Freeze Peanut Butter Cores: Stir 450g smooth peanut butter with 50g icing sugar until stiff. Scoop 20 x 25g dollops onto parchment and freeze solid 2+ hours.',
+          'Mix PB Chip Dough: Fold 500g milk chocolate chunks and 250g peanut butter chips into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Stuff & Chill: Scale 20 x ~180g dough portions, enclose 1 frozen 25g peanut butter core inside each with tight seams, and chill/freeze 1–2 hours.',
+          "Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Immediately press a halved Reese's Peanut Butter Cup into the centre of each hot cookie."
+        ]
+      },
+      {
+        id: 'nyc-chanel-cin-bun',
+        title: 'Cin Bun NYC Cookie (Mini Cinnamon Roll Crown)',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,520g total | ~226g each)',
+        probeTemp: 'Core: Molten White Choc & Cinnamon Cream',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '450g', unit: '' },
+          { name: 'Ground Cassia Cinnamon (15g) + Dark Brown Sugar (80g)', amount: '95g', unit: '' },
+          { name: 'Mini Baked Cinnamon Roll Swirls (1 per Cookie Crown)', amount: '20pc', unit: '' },
+          { name: 'Cream Cheese Icing Glaze (For Top Drizzle)', amount: '200g', unit: '' }
+        ],
+        steps: [
+          'Freeze White Choc Cores: Scoop 20 x 25g dollops of white chocolate spread (500g total) onto parchment and freeze solid 2+ hours.',
+          'Mix Cinnamon Dough: Fold 450g white chocolate chips, 15g ground cinnamon, and 80g dark brown sugar into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Stuff & Chill: Scale 20 x ~170g dough portions, wrap tightly around 1 frozen 25g white chocolate core, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins. While warm, press 1 mini baked cinnamon bun swirl onto the top of each cookie and drizzle with cream cheese icing glaze.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-mint-aero',
+        title: 'Mint Aero NYC Cookie',
+        subCategory: 'Base B (Dark Cocoa)',
+        baseUnit: '20 Cookies (~4,350g total | ~218g each)',
+        probeTemp: 'Core: Molten Mint Chocolate Ganache',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Milk Chocolate (320g) + Double Cream (160ml) + 12g Peppermint Extract (20x 24g Cores)', amount: '492g', unit: '' },
+          { name: 'Milk & Dark Chocolate Chips', amount: '550g', unit: '' },
+          { name: 'Peppermint Aero Chocolate Bars (Chopped/Chunks — Top Crown)', amount: '350g', unit: '' }
+        ],
+        steps: [
+          'Freeze Mint Ganache Cores: Simmer 160ml double cream, pour over 320g chopped milk chocolate, whisk smooth with 12g peppermint extract, chill 45 mins, scoop 20 x 24g cores, and freeze solid 2+ hours.',
+          'Mix Cocoa Dough: Fold 550g milk and dark chocolate chips into 2,915g Master Base B on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~175g cocoa dough portions, enclose 1 frozen 24g mint ganache core in each, and chill/freeze 1–2 hours.',
+          'Bake & Top: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Immediately press chunks of Peppermint Aero bar into the hot tops so the green bubbly chocolate softens slightly.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-kinder-bar',
+        title: 'Kinder Bar NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,380g total | ~219g each)',
+        probeTemp: 'Core: Molten Milky Hazelnut Kinder Cream',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Hazelnut / Kinder Cream Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'Milk Chocolate Chunks (38%)', amount: '400g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '250g', unit: '' },
+          { name: 'Kinder Chocolate Bars (Chopped Fingers — Top Crown)', amount: '300g', unit: '' }
+        ],
+        steps: [
+          'Freeze Kinder Cream Cores: Scoop 20 x 25g dollops of white chocolate hazelnut (Kinder-style) spread (500g total) onto parchment and freeze solid 2+ hours.',
+          'Mix Dough: Fold 400g milk chocolate chunks and 250g white chocolate chips into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~178g dough portions, wrap tightly around 1 frozen 25g Kinder cream core, and chill/freeze 1–2 hours.',
+          'Bake & Top: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; immediately press 2–3 fingers of Kinder Chocolate bar onto the warm top of each cookie.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-boost-fudge',
+        title: 'Boost Fudge NYC Cookie',
+        subCategory: 'Base B (Dark Cocoa)',
+        baseUnit: '20 Cookies (~4,380g total | ~219g each)',
+        probeTemp: 'Core: Chewy Chocolate Caramel Fudge Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Chocolate Caramel Fudge / Thick Ganache Fudge (20x 25g Cores)', amount: '500g', unit: '' },
+          { name: 'Milk Chocolate Chunks', amount: '450g', unit: '' },
+          { name: 'Mini Biscuit Pearls / Crushed Digestive (100g Dough)', amount: '100g', unit: '' },
+          { name: 'Cadbury Boost Bars (Sliced Chunks — Top Crown)', amount: '380g', unit: '' }
+        ],
+        steps: [
+          'Prep Fudge Cores: Portion 20 x 25g blocks/mounds of soft chocolate caramel fudge (500g total) and chill/freeze solid 1–2 hours.',
+          'Mix Cocoa Biscuit Dough: Fold 450g milk chocolate chunks and 100g crushed biscuit pearls into 2,915g Master Base B on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~173g cocoa dough portions, enclose 1 chilled 25g fudge core in each, and chill 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Immediately press thick slices of Cadbury Boost bar onto the warm tops.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-milkyway-cake',
+        title: 'Milkyway Cake NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,420g total | ~221g each)',
+        probeTemp: 'Core: Whipped Nougat & Vanilla Sponge Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Vanilla Sponge Cake (Cut into 20x 15g Pieces — Core Base)', amount: '300g', unit: '' },
+          { name: 'Marshmallow Fluff / Whipped Nougat Cream (20x 15g Cores)', amount: '300g', unit: '' },
+          { name: 'Milk Chocolate Chips (38%)', amount: '600g', unit: '' },
+          { name: 'Milky Way Bars (Halved — Top Crown)', amount: '280g', unit: '' }
+        ],
+        steps: [
+          'Freeze Nougat-Cake Cores: Top 20 x 15g pieces of vanilla sponge cake with 15g marshmallow fluff/whipped nougat cream each (30g total core) and freeze solid on parchment for 2 hours.',
+          'Mix Choc Chip Dough: Fold 600g milk chocolate chips into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~175g dough portions, wrap tightly around each frozen sponge-nougat core with zero gaps so marshmallow cannot leak, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; top hot cookies with a halved Milky Way bar.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-fudge-cake',
+        title: 'Fudge Cake NYC Cookie',
+        subCategory: 'Base B (Dark Cocoa)',
+        baseUnit: '20 Cookies (~4,460g total | ~223g each)',
+        probeTemp: 'Core: Molten Chocolate Fudge Cake Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Chocolate Fudge Cake / Fudgy Brownie (20x 20g Chunks)', amount: '400g', unit: '' },
+          { name: 'Dark Chocolate Fudge Frosting (20x 12g Cores + 160g Top)', amount: '400g', unit: '' },
+          { name: 'Dark & Milk Chocolate Chunks', amount: '650g', unit: '' }
+        ],
+        steps: [
+          'Prep Fudge Cake Cores: Press 12g dark chocolate fudge frosting onto each of 20 x 20g chunks of chocolate fudge cake (32g core) and freeze solid 2 hours.',
+          'Mix Double Choc Dough: Fold 650g dark and milk chocolate chunks into 2,915g Master Base B on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~178g cocoa dough portions, enclose 1 frozen fudge-cake core inside each, and chill 1–2 hours.',
+          'Bake & Swirl: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; finish warm tops with a smear/drizzle of remaining 160g chocolate fudge frosting.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-milkybar',
+        title: 'Milkybar NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,350g total | ~218g each)',
+        probeTemp: 'Core: Molten Creamy White Chocolate Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'White Chocolate Chunks / Callets', amount: '650g', unit: '' },
+          { name: 'Milkybar White Chocolate Squares (Top Crown)', amount: '260g', unit: '' }
+        ],
+        steps: [
+          'Freeze White Choc Cores: Scoop 20 x 25g dollops of white chocolate spread (500g total) onto parchment and freeze solid 2+ hours.',
+          'Mix White Choc Dough: Fold 650g white chocolate chunks/callets into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~178g dough portions, wrap tightly around 1 frozen 25g white chocolate core, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins—pull as soon as edges turn pale gold so the white chocolate stays creamy. Press Milkybar squares onto hot tops.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-oreotella-cake',
+        title: 'Oreo-Tella Cake NYC Cookie (Red Velvet)',
+        subCategory: 'Base C (Red Velvet)',
+        baseUnit: '20 Cookies (~4,480g total | ~224g each)',
+        probeTemp: 'Core: Molten Oreo-Nutella & Chocolate Cake Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base C — Red Velvet Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Nutella (350g) + Crushed Oreos (100g) (20x 22g Frozen Cores)', amount: '450g', unit: '' },
+          { name: 'Chocolate Sponge / Brownie Crumb Pieces (20x 10g Core)', amount: '200g', unit: '' },
+          { name: 'Crushed Oreo Biscuits (350g Dough + 50g Top)', amount: '400g', unit: '' },
+          { name: 'White & Dark Chocolate Chips', amount: '450g', unit: '' }
+        ],
+        steps: [
+          'Freeze Oreo-Tella Cake Cores: Stir 100g crushed Oreos into 350g Nutella. Scoop 20 x 22g mounds onto parchment, press a 10g piece of chocolate sponge/brownie onto each, and freeze solid 2+ hours.',
+          'Mix Red Velvet Oreo Dough: Fold 350g coarsely crushed Oreos and 450g white & dark chocolate chips into 2,915g Master Base C on Speed 1 for 10–15s.',
+          'Stuff & Chill: Scale 20 x ~185g Red Velvet dough portions, wrap completely around each frozen Oreo-Tella cake core, and chill/freeze 1–2 hours.',
+          'Bake & Top: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; finish with remaining 50g Oreo chunks pressed on top.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-biscoff-loaded',
+        title: 'Biscoff Loaded NYC Cookie (Biscuit Crown)',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,380g total | ~219g each)',
+        probeTemp: 'Core: Molten Smooth Biscoff Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Lotus Biscoff Smooth Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'Lotus Biscoff Biscuits (300g Crushed in Dough)', amount: '300g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '450g', unit: '' },
+          { name: 'Whole Lotus Biscoff Biscuits (Halved — Top Crown)', amount: '20pc', unit: '' }
+        ],
+        steps: [
+          'Freeze Biscoff Cores: Scoop 20 x 25g dollops of Lotus Biscoff smooth spread (500g total) onto parchment and freeze solid 2+ hours.',
+          'Mix Dough: Fold 300g crushed Lotus Biscoff biscuits and 450g white chocolate chips into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Stuff & Chill: Scale 20 x ~183g dough portions, wrap tightly around 1 frozen 25g Biscoff core, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; immediately press half a Lotus Biscoff biscuit into the top of each warm cookie.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-old-skool-cake',
+        title: 'Old Skool Cake NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,420g total | ~221g each)',
+        probeTemp: 'Core: Vanilla Sponge & School-Cake Icing Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Old School Sponge Cake (20x 20g Cubes — Core)', amount: '400g', unit: '' },
+          { name: 'White Chocolate Spread / Vanilla Buttercream (20x 12g Core)', amount: '240g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Rainbow Sugar Strands (150g Dough + 50g Top)', amount: '200g', unit: '' },
+          { name: 'White Water Icing Glaze (150g Icing Sugar + 20ml Milk)', amount: '170g', unit: '' }
+        ],
+        steps: [
+          'Freeze School Cake Cores: Pair 20 x 20g cubes of Old School Sponge with 12g vanilla buttercream/white choc spread each (32g core) and freeze solid 2 hours.',
+          'Mix Sprinkle Dough: Fold 500g white chocolate chips and 150g rainbow sprinkles into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Bake: Scale 20 x ~178g dough portions, wrap tightly around each frozen sponge core, chill 1–2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins.',
+          'School Cake Finish: Drizzle cooled cookies with white water icing and scatter remaining 50g rainbow sugar strands.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-kinder-cake',
+        title: 'Kinder Cake NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,460g total | ~223g each)',
+        probeTemp: 'Core: Sponge Cake & Molten Kinder Cream Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Vanilla or Chocolate Sponge Cake (20x 15g Pieces — Core)', amount: '300g', unit: '' },
+          { name: 'White Chocolate Hazelnut Kinder Spread (20x 18g Core)', amount: '360g', unit: '' },
+          { name: 'Milk & White Chocolate Chunks', amount: '600g', unit: '' },
+          { name: 'Kinder Bueno / Kinder Bar Pieces (Top Crown)', amount: '260g', unit: '' }
+        ],
+        steps: [
+          'Freeze Kinder Cake Cores: Spread 18g white chocolate hazelnut spread onto each of 20 x 15g sponge cake pieces (33g core) and freeze solid 2+ hours.',
+          'Mix Dough: Fold 600g milk and white chocolate chunks into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~175g dough portions, wrap tightly around each frozen Kinder-cake core, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; immediately press Kinder Bueno / Kinder bar pieces onto the warm tops.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-smores',
+        title: "S'mores NYC Cookie",
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,380g total | ~219g each)',
+        probeTemp: 'Core: Gooey Marshmallow & Milk Choc Ganache',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome (FIFO)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Nutella / Milk Choc Ganache (20x 18g Frozen Cores)', amount: '360g', unit: '' },
+          { name: 'Mini White Marshmallows (160g Dough + 100g Top)', amount: '260g', unit: '' },
+          { name: 'Digestive Biscuits (Coarsely Crushed — 250g Dough)', amount: '250g', unit: '' },
+          { name: 'Milk Chocolate Chunks (38%)', amount: '500g', unit: '' },
+          { name: 'Icing Sugar (Light Dusting)', amount: '20g', unit: '' }
+        ],
+        steps: [
+          'Freeze Chocolate Cores: Scoop 20 x 18g dollops of Nutella or thick milk chocolate ganache onto parchment and freeze solid 2 hours.',
+          "Mix S'mores Dough: Fold 250g crushed digestive biscuits, 500g milk chocolate chunks, and 160g mini marshmallows into 2,915g Master Base A on Speed 1 for 10s.",
+          'Stuff & Chill: Scale 20 x ~185g dough portions, wrap tightly around 1 frozen 18g chocolate core (tucking marshmallows inside so they do not burn), and chill 1–2 hours.',
+          'Bake & Toast Marshmallows: Bake at 175°C Dry Heat (Low Fan) for 10 mins, pull tray, press remaining 100g mini marshmallows onto tops, return for 2 mins until toasted golden, and dust lightly with icing sugar.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-kinder-hippo',
+        title: 'Kinder Hippo NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,480g total | ~224g each)',
+        probeTemp: 'Core: Creamy Milky Hazelnut Hippo Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Hazelnut Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'White Chocolate Chunks', amount: '400g', unit: '' },
+          { name: 'Milk Chocolate Chips', amount: '250g', unit: '' },
+          { name: 'Kinder Happy Hippo Biscuits (1 Whole Hippo per Cookie Crown)', amount: '20pc', unit: '' }
+        ],
+        steps: [
+          'Freeze Hippo Cream Cores: Scoop 20 x 25g dollops of white chocolate hazelnut spread (500g total) onto parchment and freeze solid 2+ hours.',
+          'Mix Dough: Fold 400g white chocolate chunks and 250g milk chocolate chips into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~178g dough portions, wrap tightly around 1 frozen 25g hazelnut cream core, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Immediately press 1 whole Kinder Happy Hippo biscuit into the top of each warm cookie.'
+        ]
+      },
+      {
+        id: 'nyc-chanel-freddo',
+        title: 'Cadbury Freddo NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,420g total | ~221g each)',
+        probeTemp: 'Core: Molten Dairy Milk Chocolate Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Milk Chocolate Spread / Melted Dairy Milk Ganache (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'Cadbury Dairy Milk / Milk Chocolate Chunks', amount: '650g', unit: '' },
+          { name: 'Cadbury Freddo Chocolate Bars (1 Whole Freddo per Cookie Crown)', amount: '20pc', unit: '' }
+        ],
+        steps: [
+          'Freeze Dairy Milk Cores: Scoop 20 x 25g dollops of milk chocolate spread/thick ganache (500g total) onto parchment and freeze solid 2+ hours.',
+          'Mix Milk Choc Dough: Fold 650g chopped Dairy Milk / milk chocolate chunks into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~178g dough portions, enclose 1 frozen 25g milk chocolate core inside each, and chill/freeze 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; immediately press 1 whole Cadbury Freddo bar onto the warm top of each cookie.'
+        ]
+      },
+      // ==================== BIG BOY DROP — BASE A (20 COOKIES PER TUB) ====================
+      {
+        id: 'nyc-bigboy-brownie-truffle',
+        title: 'Brownie Truffle NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,480g total | ~224g each)',
+        probeTemp: 'Core: Molten Ganache Truffle Inside Fudgy Brownie',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Milk Chocolate Callets / Chips', amount: '250g', unit: '' },
+          { name: 'Dark Chocolate Callets / Chips (54%–70%)', amount: '250g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '200g', unit: '' },
+          { name: 'Baked Fudgy Counter Brownie (20x 28g Squares — Core Jacket)', amount: '560g', unit: '' },
+          { name: 'Dark Chocolate (200g) + Double Cream (100ml) (20x 15g Truffle Cores)', amount: '300g', unit: '' }
+        ],
+        steps: [
+          'Prep Frozen Ganache Truffle Cores: Bring 100ml double cream to a simmer, pour over 200g chopped dark chocolate, let sit 2 mins, and whisk into a glossy ganache. Chill 45 mins until scoopable, roll 20 x 15g truffle balls, and freeze solid 2+ hours.',
+          'Wrap Brownie Around Truffle Core: Cut 560g cooled Fudgy Counter Brownie into 20 x 28g pieces. Flatten each brownie piece in your palm, wrap completely around 1 frozen 15g ganache truffle ball, and freeze the brownie-truffle cores for 1 hour.',
+          'Mix Triple-Choc Outer Dough: Fold 250g milk chocolate chips, 250g dark chocolate chips, and 200g white chocolate chips into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Enclose & Shape: Scale triple-choc cookie dough into 20 x ~180g portions. Flatten each into a disc, wrap tightly around 1 frozen brownie-truffle core with zero gaps, and shape into tall craggy mounds. Chill 1–2 hours.',
+          'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges set while the brownie and ganache centre stays molten. Rest 15 mins on tray.'
+        ]
+      },
+      {
+        id: 'nyc-bigboy-maple-pecan-biscoff',
+        title: 'Maple Pecan Biscoff NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,355g total | ~218g each)',
+        probeTemp: 'Core: Molten Crunchy Biscoff Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Lotus Biscoff Crunchy Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'Pecan Halves (Toasted & Roughly Chopped)', amount: '350g', unit: '' },
+          { name: 'Pure Maple Syrup (60g Glaze Pecans + 40g Dough)', amount: '100g', unit: '' },
+          { name: 'Unsalted Butter (15g) + Flaky Sea Salt (3g) (For Maple Pecans)', amount: '18g', unit: '' },
+          { name: 'Semi-Sweet Dark Chocolate Chips (54%)', amount: '450g', unit: '' },
+          { name: 'Ground Cassia Cinnamon', amount: '18g', unit: '' }
+        ],
+        steps: [
+          'Freeze Crunchy Biscoff Cores: Scoop 20 x 25g dollops of Lotus Biscoff Crunchy spread (500g total) onto a parchment-lined tray and freeze solid for 2+ hours.',
+          'Maple-Glaze the Pecans: Toss 350g roughly chopped pecans with 60g pure maple syrup, 15g melted butter, and 3g flaky sea salt on a lined 1/1 GN tray. Roast in Rational at 175°C Dry Heat for 7–8 mins until caramelized and fragrant; cool completely and break apart.',
+          'Mix Cinnamon Pecan Dough: Fold 18g ground cassia cinnamon, 40g maple syrup, 450g semi-sweet chocolate chips, and the cooled maple-glazed pecans into 2,915g Master Base A on Speed 1 for 15s.',
+          'Stuff & Chill: Scale 20 x ~190g dough portions, flatten, wrap tightly around 1 frozen 25g crunchy Biscoff core with zero seams, and chill/freeze 1–2 hours.',
+          'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden brown edges set; rest 15 mins on tray.'
+        ]
+      },
+      {
+        id: 'nyc-bigboy-birthday-cake-2',
+        title: 'Birthday Cake 2.0 (Custard Cream) NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,315g total | ~216g each)',
+        probeTemp: 'Core: Warm Custard Cream Biscuit Spread Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'M&S Custard Cream Biscuit Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'White Chocolate Chunks / Chips', amount: '600g', unit: '' },
+          { name: 'Rainbow Sugar Strands / Sprinkles (180g Dough + 70g Exterior)', amount: '250g', unit: '' },
+          { name: 'Crushed Custard Cream Biscuits (Optional Crunch Boost)', amount: '50g', unit: '' }
+        ],
+        steps: [
+          'Freeze Custard Cream Cores: Scoop 20 x 25g dollops of M&S Custard Cream Biscuit Spread (500g total) onto a parchment-lined tray and freeze solid for 2+ hours.',
+          'Mix Funfetti Dough: Fold 600g white chocolate chunks, 180g rainbow sprinkles, and 50g crushed custard cream biscuits into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Stuff & Rainbow-Coat: Scale 20 x ~185g dough portions, flatten each, wrap completely around 1 frozen 25g Custard Cream spread core, and press the top half of each ball into remaining 70g rainbow sprinkles. Chill/freeze 1–2 hours.',
+          'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins—pull as soon as edges turn pale golden so the exterior stays bright and the Custard Cream centre stays molten.'
+        ]
+      },
+      {
+        id: 'nyc-bigboy-nutella-triple-chip',
+        title: 'Nutella Triple Chip NYC Cookie',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,320g total | ~216g each)',
+        probeTemp: 'Core: Generous Molten Nutella Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Nutella Hazelnut Spread (20x 30g Generous Frozen Cores)', amount: '600g', unit: '' },
+          { name: 'Milk Chocolate Callets / Chips (250g Dough + 30g Top)', amount: '280g', unit: '' },
+          { name: 'Dark Chocolate Callets / Chips (250g Dough + 30g Top)', amount: '280g', unit: '' },
+          { name: 'White Chocolate Callets / Chips (200g Dough + 40g Top)', amount: '240g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+        ],
+        steps: [
+          'Freeze Generous Nutella Cores: Scoop 20 x 30g large dollops of Nutella (600g total) onto a parchment-lined tray and freeze rock-solid for at least 2 hours.',
+          'Mix Triple-Chip Dough: Fold 250g milk chocolate chips, 250g dark chocolate chips, and 200g white chocolate chips into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Stuff, Seal & Top-Stud: Scale dough into 20 x ~180g portions. Flatten each into a thick cup, insert 1 frozen 30g Nutella core, and pinch dough completely sealed around it. Press remaining 100g mixed milk, dark, and white chocolate callets onto the tops. Chill/freeze 1–2 hours.',
+          'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges set; sprinkle hot cookies with Maldon sea salt flakes and rest 15 mins on tray.'
+        ]
+      },
+      {
+        id: 'nyc-white-choc-birthday-cake',
+        title: 'White Choc Birthday Cake NYC Cookie (Fast Tub Batch)',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,235g total | ~212g each)',
+        probeTemp: 'Core: Molten White Chocolate Spread Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 12–14 Mins (From Frozen)',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Spread (Piped 25g per Cookie Core)', amount: '500g', unit: '' },
+          { name: 'White Chocolate Chunks / Chips', amount: '600g', unit: '' },
+          { name: 'Rainbow Sugar Strands / Sprinkles (180g Dough + 40g Top)', amount: '220g', unit: '' }
+        ],
+        steps: [
+          'Mix Funfetti Dough: Fold 600g white chocolate chunks/chips and 180g rainbow sprinkles directly into 2,915g Master Base A on Speed 1 for 10–15 seconds until evenly distributed.',
+          'Scale & Indent Cups: Weigh 20 equal dough portions at ~185g each. Shape into thick cups with a deep thumb/scoop indentation in the centre.',
+          'Pipe Core & Seal (No Pre-Freezing Needed): Load 500g white chocolate spread into a piping bag (or use a #30 scoop) and pipe 25g directly into each dough cup. Pinch the dough shut tightly around the spread so zero white chocolate is exposed.',
+          'Top Sprinkles & Freeze Whole: Press the top of each sealed ball into the remaining 40g rainbow sprinkles on a plate, tray up on parchment, and freeze the whole stuffed cookie balls solid at -18°C.',
+          'Bake From Frozen: Bake straight from the freezer on lined perforated trays at 175°C Dry Heat (Low Fan) for 12–14 mins—pull as soon as edges turn pale golden so the white chocolate spread centre stays molten and the sprinkles stay bright.'
+        ]
+      },
+      // ==================== BASE A — GOLDEN VANILLA (21 FLAVOURS — 20 COOKIES PER TUB) ====================
       {
         id: 'nyc-choc-chip-callets',
         title: 'Chocolate Chip (Callets or Feves) NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~2,930g total | ~195g each)',
+        baseUnit: '20 Cookies (~3,910g total | ~195g each)',
         probeTemp: 'Core: 86°C–88°C (Gooey Centre)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Dark Chocolate Callets or Feves (54%–70%)', amount: '450g', unit: '' },
-          { name: 'Milk Chocolate Callets or Feves (33%–38%)', amount: '225g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Dark Chocolate Callets or Feves (54%–70%)', amount: '600g', unit: '' },
+          { name: 'Milk Chocolate Callets or Feves (33%–38%)', amount: '300g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Dough Tempering: Pull 1x 2,175g tub of Master Base A from fridge 15 mins before mixing so it is pliable but still cool (<16°C).',
-          'Fold Inclusions: Place dough in mixer bowl with paddle on Speed 1. Add 450g dark chocolate callets/feves and 225g milk chocolate callets/feves; mix 10–15 seconds until evenly distributed without breaking the feves.',
-          'Scale & Shape Tall Mounds: Weigh 15 equal portions of ~190g. Shape into tall, craggy cylinders (taller than wide—do NOT roll smooth or flatten) so the edges crisp while the centre stays thick and gooey.',
+          'Dough Tempering: Pull 1x 2,915g tub of Master Base A (one-third of a 60-cookie 30L mixer batch) from fridge 15 mins before mixing so it is pliable but still cool (<16°C).',
+          'Fold Inclusions: Place dough in mixer bowl with paddle on Speed 1. Add 600g dark chocolate callets/feves and 300g milk chocolate callets/feves; mix 10–15 seconds until evenly distributed without breaking the feves.',
+          'Scale & Shape Tall Mounds: Weigh 20 equal portions of ~190g. Shape into tall, craggy cylinders (taller than wide—do NOT roll smooth or flatten) so the edges crisp while the centre stays thick and gooey.',
           'Chill / Freeze: Tray up on parchment and chill at least 2 hours (or freeze solid at -18°C for up to 3 months).',
           'Bake & Finish: Bake straight from chilled/frozen on lined perforated trays at 175°C Dry Heat (Low Fan) for 11–13 mins until edges are golden brown and centres still look slightly underbaked. Immediately sprinkle with Maldon sea salt flakes and rest 15 mins on tray before moving.'
         ]
@@ -1065,20 +1561,20 @@
         id: 'nyc-og-choc-chip',
         title: 'OG Chocolate Chip NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~2,930g total | ~195g each)',
+        baseUnit: '20 Cookies (~3,910g total | ~195g each)',
         probeTemp: 'Core: 86°C–88°C (Gooey Centre)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Dark Chocolate Block (Hand-Chopped 15mm Chunks)', amount: '450g', unit: '' },
-          { name: 'Milk Chocolate Block (Hand-Chopped 15mm Chunks)', amount: '225g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Dark Chocolate Block (Hand-Chopped 15mm Chunks)', amount: '600g', unit: '' },
+          { name: 'Milk Chocolate Block (Hand-Chopped 15mm Chunks)', amount: '300g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Chop Chocolate: Hand-chop 450g dark chocolate and 225g milk chocolate into irregular 12–18mm chunks (keep the chocolate shards/dust—they melt into the dough for marbling).',
-          'Incorporate: Fold chopped chocolate and shards into 2,175g Master Base A on Speed 1 for 10–15 seconds.',
-          'Portion & Shape: Weigh 15 portions at ~190g each. Pack loosely into tall craggy mounds without smoothing the exterior.',
+          'Chop Chocolate: Hand-chop 600g dark chocolate and 300g milk chocolate into irregular 12–18mm chunks (keep the chocolate shards/dust—they melt into the dough for marbling).',
+          'Incorporate: Fold chopped chocolate and shards into 2,915g Master Base A on Speed 1 for 10–15 seconds.',
+          'Portion & Shape: Weigh 20 portions at ~190g each. Pack loosely into tall craggy mounds without smoothing the exterior.',
           'Chill: Refrigerate minimum 2 hours (or freeze at -18°C).',
           'Bake & Rest: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges set. Finish with Maldon sea salt flakes and cool 15 mins on the tray.'
         ]
@@ -1087,22 +1583,22 @@
         id: 'nyc-brown-butter-cc',
         title: 'Brown Butter CC NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~2,970g total | ~198g each)',
+        baseUnit: '20 Cookies (~3,960g total | ~198g each)',
         probeTemp: 'Core: 86°C–88°C (Gooey Centre)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Skimmed Milk Powder (Toasted Hazelnut-Brown)', amount: '50g', unit: '' },
-          { name: 'Unsalted Butter (Melted to Mix Milk Powder)', amount: '40g', unit: '' },
-          { name: 'Dark Chocolate Feves (70% Couverture)', amount: '675g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Skimmed Milk Powder (Toasted Hazelnut-Brown)', amount: '65g', unit: '' },
+          { name: 'Unsalted Butter (Melted to Mix Milk Powder)', amount: '55g', unit: '' },
+          { name: 'Dark Chocolate Feves (70% Couverture)', amount: '900g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Toast Milk Solids: Place 50g skimmed milk powder in a dry stainless pan over medium induction heat. Stir constantly for 3–4 mins until deep golden-brown and smelling of toasted hazelnuts. Stir in 40g melted butter to form a rich brown-butter paste and cool 10 mins.',
-          'Enrich Dough: Paddle the cooled brown-butter paste into 2,175g Master Base A on Speed 1 for 15 seconds until marbled through.',
-          'Add Chocolate: Fold in 675g 70% dark chocolate feves on Speed 1 for 10 seconds.',
-          'Scale & Chill: Portion into 15 x ~195g tall craggy balls and chill minimum 2 hours (or freeze).',
+          'Toast Milk Solids: Place 65g skimmed milk powder in a dry stainless pan over medium induction heat. Stir constantly for 3–4 mins until deep golden-brown and smelling of toasted hazelnuts. Stir in 55g melted butter to form a rich brown-butter paste and cool 10 mins.',
+          'Enrich Dough: Paddle the cooled brown-butter paste into 2,915g Master Base A on Speed 1 for 15 seconds until marbled through.',
+          'Add Chocolate: Fold in 900g 70% dark chocolate feves on Speed 1 for 10 seconds.',
+          'Scale & Chill: Portion into 20 x ~195g tall craggy balls and chill minimum 2 hours (or freeze).',
           'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges form; top hot with Maldon sea salt flakes and rest 15 mins.'
         ]
       },
@@ -1110,22 +1606,22 @@
         id: 'nyc-banana-nutella',
         title: 'Banana Nutella NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,060g total | ~204g each)',
+        baseUnit: '20 Cookies (~4,090g total | ~204g each)',
         probeTemp: 'Core: Molten Nutella Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Nutella Hazelnut Spread (15x 22g Frozen Cores)', amount: '330g', unit: '' },
-          { name: 'Freeze-Dried Banana Slices (Crushed to Powder/Chunks)', amount: '75g', unit: '' },
-          { name: 'Dark Chocolate Chips (54%)', amount: '375g', unit: '' },
-          { name: 'Demerara Sugar (For Rolling Exterior)', amount: '100g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Nutella Hazelnut Spread (20x 22g Frozen Cores)', amount: '440g', unit: '' },
+          { name: 'Freeze-Dried Banana Slices (Crushed to Powder/Chunks)', amount: '100g', unit: '' },
+          { name: 'Dark Chocolate Chips (54%)', amount: '500g', unit: '' },
+          { name: 'Demerara Sugar (For Rolling Exterior)', amount: '135g', unit: '' }
         ],
         steps: [
-          'Make Frozen Cores: Line a small tray with parchment. Using a #40 scoop or teaspoon, portion 15 dollops of Nutella at 22g each (330g total). Freeze solid for at least 2 hours.',
-          'Mix Banana Dough: Crush 75g freeze-dried banana (so half is fine powder and half small crisp pieces). Fold into 2,175g Master Base A with 375g dark chocolate chips on Speed 1 for 15 seconds.',
-          'Stuff & Seal: Weigh 15 portions of banana dough at ~175g each. Flatten each into a thick disc, place 1 frozen 22g Nutella core in the centre, and wrap dough completely around it—pinch seams tight so Nutella cannot leak.',
-          'Sugar Coat & Chill: Roll the sealed ball in 100g demerara sugar for crunch, return to fridge/freezer for at least 1 hour so the core stays rock-solid before baking.',
+          'Make Frozen Cores: Line a small tray with parchment. Using a #40 scoop or teaspoon, portion 20 dollops of Nutella at 22g each (440g total). Freeze solid for at least 2 hours.',
+          'Mix Banana Dough: Crush 100g freeze-dried banana (so half is fine powder and half small crisp pieces). Fold into 2,915g Master Base A with 500g dark chocolate chips on Speed 1 for 15 seconds.',
+          'Stuff & Seal: Weigh 20 portions of banana dough at ~175g each. Flatten each into a thick disc, place 1 frozen 22g Nutella core in the centre, and wrap dough completely around it—pinch seams tight so Nutella cannot leak.',
+          'Sugar Coat & Chill: Roll the sealed ball in 135g demerara sugar for crunch, return to fridge/freezer for at least 1 hour so the core stays rock-solid before baking.',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden brown. Rest 15 mins on tray so molten Nutella sets slightly before display.'
         ]
       },
@@ -1133,71 +1629,71 @@
         id: 'nyc-black-and-white',
         title: 'Black & White NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,090g total | ~206g each)',
+        baseUnit: '20 Cookies (~4,135g total | ~206g each)',
         probeTemp: 'Core: 88°C (Soft Cake-Cookie Crumb)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–12 Mins',
         shelfLife: '4 Days Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
-          { name: 'Icing Sugar (Sieved — Fondant Glaze)', amount: '375g', unit: '' },
-          { name: 'Whole Milk (Warm — Fondant Glaze)', amount: '55ml', unit: '' },
-          { name: 'Light Corn Syrup or Glucose (Glaze Shine)', amount: '15g', unit: '' },
-          { name: 'Vanilla Bean Paste (Fondant Glaze)', amount: '10g', unit: '' },
-          { name: 'Dark Chocolate Callets (54% — Dark Half Glaze)', amount: '160g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' },
+          { name: 'Icing Sugar (Sieved — Fondant Glaze)', amount: '500g', unit: '' },
+          { name: 'Whole Milk (Warm — Fondant Glaze)', amount: '75ml', unit: '' },
+          { name: 'Light Corn Syrup or Glucose (Glaze Shine)', amount: '20g', unit: '' },
+          { name: 'Vanilla Bean Paste (Fondant Glaze)', amount: '15g', unit: '' },
+          { name: 'Dark Chocolate Callets (54% — Dark Half Glaze)', amount: '215g', unit: '' }
         ],
         steps: [
-          'Mix & Portion: Fold 300g white chocolate chips into 2,175g Master Base A on Speed 1 for 10s. Portion into 15 x 165g balls and press slightly flatter (35mm thick puck) than standard NYC cookies so they have a flat canvas for glazing.',
+          'Mix & Portion: Fold 400g white chocolate chips into 2,915g Master Base A on Speed 1 for 10s. Portion into 20 x 165g balls and press slightly flatter (35mm thick puck) than standard NYC cookies so they have a flat canvas for glazing.',
           'Chill & Bake: Chill 1 hour, then bake at 175°C Dry Heat (Low Fan) for 11–12 mins until edges are pale golden. Cool completely to room temperature on wire racks (do NOT glaze warm).',
-          'Make Vanilla Fondant Glaze: Whisk 375g sieved icing sugar, 55ml warm milk, 15g glucose/corn syrup, and 10g vanilla bean paste until smooth and thick enough to coat the back of a spoon.',
+          'Make Vanilla Fondant Glaze: Whisk 500g sieved icing sugar, 75ml warm milk, 20g glucose/corn syrup, and 15g vanilla bean paste until smooth and thick enough to coat the back of a spoon.',
           'Glaze White Half: Flip cookies flat-side up (or glaze smooth top) and spread vanilla glaze neatly over exactly half of each cookie. Let set 20 mins.',
-          'Glaze Dark Half: Melt 160g dark chocolate gently over bain-marie/microwave, spread over the bare half of each cookie meeting the vanilla line cleanly down the middle, and allow to set completely.'
+          'Glaze Dark Half: Melt 215g dark chocolate gently over bain-marie/microwave, spread over the bare half of each cookie meeting the vanilla line cleanly down the middle, and allow to set completely.'
         ]
       },
       {
         id: 'nyc-orange-hostess',
         title: 'Orange Hostess NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,135g total | ~209g each)',
+        baseUnit: '20 Cookies (~4,195g total | ~210g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Dark Chocolate Chips (54%)', amount: '375g', unit: '' },
-          { name: 'Fresh Orange Zest (Microplaned)', amount: '15g', unit: '' },
-          { name: 'White Chocolate (Melted — Orange Glaze)', amount: '350g', unit: '' },
-          { name: 'Neutral Vegetable Oil (Thins Glaze)', amount: '20ml', unit: '' },
-          { name: 'Orange Oil-Based Gel Colour & Extract', amount: '5g', unit: '' },
-          { name: 'Icing Sugar + 15ml Milk (White Squiggle Piping)', amount: '120g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Dark Chocolate Chips (54%)', amount: '500g', unit: '' },
+          { name: 'Fresh Orange Zest (Microplaned)', amount: '20g', unit: '' },
+          { name: 'White Chocolate (Melted — Orange Glaze)', amount: '465g', unit: '' },
+          { name: 'Neutral Vegetable Oil (Thins Glaze)', amount: '25ml', unit: '' },
+          { name: 'Orange Oil-Based Gel Colour & Extract', amount: '7g', unit: '' },
+          { name: 'Icing Sugar + 20ml Milk (White Squiggle Piping)', amount: '160g', unit: '' }
         ],
         steps: [
-          'Dough Prep: Fold 375g dark chocolate chips and 15g microplaned fresh orange zest into 2,175g Master Base A on Speed 1 for 15s.',
-          'Shape & Bake: Scale 15 x ~170g balls, flatten slightly into thick pucks, chill 1 hour, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely.',
-          'Orange Chocolate Coating: Melt 350g white chocolate with 20ml neutral oil, stir in orange oil-based colour and orange extract until vibrant tangerine. Spread 25g over top of each cooled cookie and chill 15 mins to set.',
-          'Signature Hostess Squiggle: Whisk 120g sieved icing sugar with ~15ml milk into a stiff piping icing, transfer to a small piping bag with a 2mm tip, and pipe a continuous looping squiggle across the centre of each cookie.'
+          'Dough Prep: Fold 500g dark chocolate chips and 20g microplaned fresh orange zest into 2,915g Master Base A on Speed 1 for 15s.',
+          'Shape & Bake: Scale 20 x ~170g balls, flatten slightly into thick pucks, chill 1 hour, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely.',
+          'Orange Chocolate Coating: Melt 465g white chocolate with 25ml neutral oil, stir in orange oil-based colour and orange extract until vibrant tangerine. Spread 25g over top of each cooled cookie and chill 15 mins to set.',
+          'Signature Hostess Squiggle: Whisk 160g sieved icing sugar with ~20ml milk into a stiff piping icing, transfer to a small piping bag with a 2mm tip, and pipe a continuous looping squiggle across the centre of each cookie.'
         ]
       },
       {
         id: 'nyc-cookie-butter',
         title: 'Cookie Butter (Biscoff) NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,180g total | ~212g each)',
+        baseUnit: '20 Cookies (~4,255g total | ~213g each)',
         probeTemp: 'Core: Molten Biscoff Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Lotus Biscoff Smooth Spread (15x 22g Frozen Cores)', amount: '330g', unit: '' },
-          { name: 'Lotus Biscoff Biscuits (Coarsely Crushed)', amount: '300g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
-          { name: 'Caster Sugar + 5g Cinnamon (Exterior Roll)', amount: '75g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Lotus Biscoff Smooth Spread (20x 22g Frozen Cores)', amount: '440g', unit: '' },
+          { name: 'Lotus Biscoff Biscuits (Coarsely Crushed)', amount: '400g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' },
+          { name: 'Caster Sugar + 7g Cinnamon (Exterior Roll)', amount: '100g', unit: '' }
         ],
         steps: [
-          'Freeze Biscoff Cores: Scoop 15 x 22g portions of Lotus Biscoff smooth spread (330g total) onto parchment-lined tray and freeze solid for 2 hours.',
-          'Fold Inclusions: Break 300g Lotus Biscoff biscuits into 10mm chunks. Fold biscuits and 300g white chocolate chips into 2,175g Master Base A on Speed 1 for 10–15s.',
-          'Stuff & Seal: Portion dough into 15 x ~185g pieces. Flatten each, insert 1 frozen 22g Biscoff core, and wrap dough tightly around the core with zero cracks.',
-          'Cinnamon Sugar Roll & Chill: Roll balls in 75g cinnamon-caster sugar mix, chill minimum 1 hour (or freeze).',
+          'Freeze Biscoff Cores: Scoop 20 x 22g portions of Lotus Biscoff smooth spread (440g total) onto parchment-lined tray and freeze solid for 2 hours.',
+          'Fold Inclusions: Break 400g Lotus Biscoff biscuits into 10mm chunks. Fold biscuits and 400g white chocolate chips into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Stuff & Seal: Portion dough into 20 x ~185g pieces. Flatten each, insert 1 frozen 22g Biscoff core, and wrap dough tightly around the core with zero cracks.',
+          'Cinnamon Sugar Roll & Chill: Roll balls in 100g cinnamon-caster sugar mix, chill minimum 1 hour (or freeze).',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges set. Rest 15 mins on tray before serving.'
         ]
       },
@@ -1205,21 +1701,21 @@
         id: 'nyc-ube-choc-chunk',
         title: 'Ube Chocolate Chunk NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~2,940g total | ~196g each)',
+        baseUnit: '20 Cookies (~3,935g total | ~197g each)',
         probeTemp: 'Core: 86°C–88°C (Gooey Centre)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Ube Halaya Jam (Purple Yam)', amount: '75g', unit: '' },
-          { name: 'Ube Flavour Extract (Natural Purple)', amount: '15g', unit: '' },
-          { name: 'White Chocolate Chunks', amount: '450g', unit: '' },
-          { name: 'Dark Chocolate Chunks (54%)', amount: '225g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Ube Halaya Jam (Purple Yam)', amount: '100g', unit: '' },
+          { name: 'Ube Flavour Extract (Natural Purple)', amount: '20g', unit: '' },
+          { name: 'White Chocolate Chunks', amount: '600g', unit: '' },
+          { name: 'Dark Chocolate Chunks (54%)', amount: '300g', unit: '' }
         ],
         steps: [
-          'Colour & Flavour Base: Add 75g ube halaya jam and 15g ube extract to 2,175g Master Base A. Mix with paddle on Speed 1 for 20 seconds until dough is uniformly deep violet.',
-          'Fold Chocolate: Add 450g white chocolate chunks and 225g dark chocolate chunks; mix 10 seconds on Speed 1.',
-          'Portion & Chill: Scale 15 x ~195g tall craggy balls and chill minimum 2 hours (or freeze).',
+          'Colour & Flavour Base: Add 100g ube halaya jam and 20g ube extract to 2,915g Master Base A. Mix with paddle on Speed 1 for 20 seconds until dough is uniformly deep violet.',
+          'Fold Chocolate: Add 600g white chocolate chunks and 300g dark chocolate chunks; mix 10 seconds on Speed 1.',
+          'Portion & Chill: Scale 20 x ~195g tall craggy balls and chill minimum 2 hours (or freeze).',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins—do not overbake so the purple colour stays vivid and the centre remains fudgy.'
         ]
       },
@@ -1227,46 +1723,46 @@
         id: 'nyc-pecan-sticky-bun',
         title: 'Pecan Sticky Bun NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,125g total | ~208g each)',
+        baseUnit: '20 Cookies (~4,180g total | ~209g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Pecan Halves (Toasted & Roughly Chopped — Dough)', amount: '225g', unit: '' },
-          { name: 'Unsalted Butter + 120g Dark Brown Sugar + 12g Cinnamon (Swirl Paste)', amount: '75g', unit: '' },
-          { name: 'Unsalted Butter (Sticky Pecan Glaze)', amount: '90g', unit: '' },
-          { name: 'Dark Brown Soft Sugar (Sticky Pecan Glaze)', amount: '150g', unit: '' },
-          { name: 'Double Cream (Sticky Pecan Glaze)', amount: '60ml', unit: '' },
-          { name: 'Whole Toasted Pecan Halves (Top Crown)', amount: '150g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Pecan Halves (Toasted & Roughly Chopped — Dough)', amount: '300g', unit: '' },
+          { name: 'Unsalted Butter + 160g Dark Brown Sugar + 16g Cinnamon (Swirl Paste)', amount: '100g', unit: '' },
+          { name: 'Unsalted Butter (Sticky Pecan Glaze)', amount: '120g', unit: '' },
+          { name: 'Dark Brown Soft Sugar (Sticky Pecan Glaze)', amount: '200g', unit: '' },
+          { name: 'Double Cream (Sticky Pecan Glaze)', amount: '80ml', unit: '' },
+          { name: 'Whole Toasted Pecan Halves (Top Crown)', amount: '200g', unit: '' }
         ],
         steps: [
-          'Toast Pecans & Swirl Paste: Toast all pecans at 170°C for 6 mins and cool. Mix 75g softened butter, 120g dark brown sugar, and 12g cinnamon into a thick paste.',
-          'Marble Dough: Fold 225g chopped pecans into 2,175g Master Base A, then dollop the cinnamon paste on top and fold twice by hand so thick brown-sugar ribbons remain intact.',
-          'Shape & Bake: Scale 15 x ~175g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins.',
-          'Sticky Pecan Topping: Simmer 90g butter, 150g dark brown sugar, and 60ml double cream on induction for 2 mins until bubbling caramel; stir in 150g whole toasted pecans and spoon 25g warm glaze + pecans over each warm cookie.'
+          'Toast Pecans & Swirl Paste: Toast all pecans at 170°C for 6 mins and cool. Mix 100g softened butter, 160g dark brown sugar, and 16g cinnamon into a thick paste.',
+          'Marble Dough: Fold 300g chopped pecans into 2,915g Master Base A, then dollop the cinnamon paste on top and fold twice by hand so thick brown-sugar ribbons remain intact.',
+          'Shape & Bake: Scale 20 x ~175g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins.',
+          'Sticky Pecan Topping: Simmer 120g butter, 200g dark brown sugar, and 80ml double cream on induction for 2 mins until bubbling caramel; stir in 200g whole toasted pecans and spoon 25g warm glaze + pecans over each warm cookie.'
         ]
       },
       {
         id: 'nyc-churro-cheesecake',
         title: 'Churro Cheesecake Stuffed NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,165g total | ~211g each)',
+        baseUnit: '20 Cookies (~4,235g total | ~212g each)',
         probeTemp: 'Core: Warm Cheesecake Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (Cold — Cheesecake Core)', amount: '275g', unit: '' },
-          { name: 'Caster Sugar + 5g Vanilla Paste (Cheesecake Core)', amount: '65g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' },
-          { name: 'Caster Sugar + 15g Cassia Cinnamon (Churro Roll)', amount: '150g', unit: '' },
-          { name: 'Carnation Caramel / Dulce de Leche (Warm Drizzle)', amount: '120g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (Cold — Cheesecake Core)', amount: '365g', unit: '' },
+          { name: 'Caster Sugar + 7g Vanilla Paste (Cheesecake Core)', amount: '85g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Caster Sugar + 20g Cassia Cinnamon (Churro Roll)', amount: '200g', unit: '' },
+          { name: 'Carnation Caramel / Dulce de Leche (Warm Drizzle)', amount: '160g', unit: '' }
         ],
         steps: [
-          'Prep Frozen Cheesecake Cores: Beat 275g cold cream cheese, 65g caster sugar, and 5g vanilla paste until smooth. Scoop 15 x 22g balls onto parchment and freeze solid for 2+ hours.',
-          'Mix Dough: Fold 375g white chocolate chips into 2,175g Master Base A on Speed 1 for 10s.',
-          'Stuff & Cinnamon Roll: Scale dough into 15 x ~170g pieces. Flatten each, enclose 1 frozen 22g cheesecake ball completely, and roll the outside heavily in 150g cinnamon-sugar mix. Chill/freeze 1 hour.',
+          'Prep Frozen Cheesecake Cores: Beat 365g cold cream cheese, 85g caster sugar, and 7g vanilla paste until smooth. Scoop 20 x 22g balls onto parchment and freeze solid for 2+ hours.',
+          'Mix Dough: Fold 500g white chocolate chips into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Cinnamon Roll: Scale dough into 20 x ~170g pieces. Flatten each, enclose 1 frozen 22g cheesecake ball completely, and roll the outside heavily in 200g cinnamon-sugar mix. Chill/freeze 1 hour.',
           'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden. Rest 15 mins and zigzag warm dulce de leche across the tops.'
         ]
       },
@@ -1274,68 +1770,68 @@
         id: 'nyc-cinnamon-roll',
         title: 'Cinnamon Roll NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,150g total | ~210g each)',
+        baseUnit: '20 Cookies (~4,215g total | ~211g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '225g', unit: '' },
-          { name: 'Unsalted Butter + 160g Brown Sugar + 18g Cinnamon (Swirl)', amount: '110g', unit: '' },
-          { name: 'Philadelphia Cream Cheese (Frosting Crown)', amount: '180g', unit: '' },
-          { name: 'Unsalted Butter (Softened — Frosting Crown)', amount: '70g', unit: '' },
-          { name: 'Icing Sugar (Sieved — Frosting Crown)', amount: '200g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
+          { name: 'Unsalted Butter + 215g Brown Sugar + 24g Cinnamon (Swirl)', amount: '145g', unit: '' },
+          { name: 'Philadelphia Cream Cheese (Frosting Crown)', amount: '240g', unit: '' },
+          { name: 'Unsalted Butter (Softened — Frosting Crown)', amount: '95g', unit: '' },
+          { name: 'Icing Sugar (Sieved — Frosting Crown)', amount: '265g', unit: '' }
         ],
         steps: [
-          'Make Cinnamon Swirl Paste: Beat 110g softened butter, 160g dark brown sugar, and 18g cassia cinnamon until smooth.',
-          'Ribbon Dough: Fold 225g white chocolate chips into 2,175g Master Base A, then smear the cinnamon paste across the dough and fold gently 2–3 times by hand to keep distinct cinnamon swirls.',
-          'Portion & Bake: Scale 15 x ~180g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool 15 mins until warm (not piping hot).',
-          'Cream Cheese Frosting Crown: Beat 180g cream cheese and 70g softened butter until smooth, beat in 200g sieved icing sugar, and pipe a generous bakery swirl (~30g) on top of each warm cookie.'
+          'Make Cinnamon Swirl Paste: Beat 145g softened butter, 215g dark brown sugar, and 24g cassia cinnamon until smooth.',
+          'Ribbon Dough: Fold 300g white chocolate chips into 2,915g Master Base A, then smear the cinnamon paste across the dough and fold gently 2–3 times by hand to keep distinct cinnamon swirls.',
+          'Portion & Bake: Scale 20 x ~180g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool 15 mins until warm (not piping hot).',
+          'Cream Cheese Frosting Crown: Beat 240g cream cheese and 95g softened butter until smooth, beat in 265g sieved icing sugar, and pipe a generous bakery swirl (~30g) on top of each warm cookie.'
         ]
       },
       {
         id: 'nyc-toasted-honey-croissant',
         title: 'Toasted Honey Croissant NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,245g total | ~216g each)',
+        baseUnit: '20 Cookies (~4,340g total | ~217g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Ambient Dome (Best Day 1–2)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'All-Butter Croissants (Torn into 20mm Pieces)', amount: '300g', unit: '' },
-          { name: 'Unsalted Butter (Melted — For Toasting Croissants)', amount: '45g', unit: '' },
-          { name: 'Clear Blossom Honey (30g Toast + 120g Drizzle)', amount: '150g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'All-Butter Croissants (Torn into 20mm Pieces)', amount: '400g', unit: '' },
+          { name: 'Unsalted Butter (Melted — For Toasting Croissants)', amount: '60g', unit: '' },
+          { name: 'Clear Blossom Honey (40g Toast + 160g Drizzle)', amount: '200g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Toast Honey Croissant Shards: Toss 300g torn croissant pieces with 45g melted butter and 30g honey on a 1/1 GN tray. Bake in Rational at 180°C Dry Heat for 6–7 mins until deep golden and shatteringly crisp. Cool completely to room temp.',
-          'Fold into Dough: Gently fold cooled crispy croissant pieces and 300g white chocolate chips into 2,175g Master Base A by hand so croissant shards stay crunchy.',
-          'Portion & Chill: Scale 15 x ~190g tall craggy mounds (leaving a few croissant shards poking out of the top) and chill 1–2 hours.',
-          'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden; immediately drizzle with remaining 120g warm honey and finish with Maldon sea salt flakes.'
+          'Toast Honey Croissant Shards: Toss 400g torn croissant pieces with 60g melted butter and 40g honey on a 1/1 GN tray. Bake in Rational at 180°C Dry Heat for 6–7 mins until deep golden and shatteringly crisp. Cool completely to room temp.',
+          'Fold into Dough: Gently fold cooled crispy croissant pieces and 400g white chocolate chips into 2,915g Master Base A by hand so croissant shards stay crunchy.',
+          'Portion & Chill: Scale 20 x ~190g tall craggy mounds (leaving a few croissant shards poking out of the top) and chill 1–2 hours.',
+          'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden; immediately drizzle with remaining 160g warm honey and finish with Maldon sea salt flakes.'
         ]
       },
       {
         id: 'nyc-key-lime-pie',
         title: 'Key Lime Pie Stuffed NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,155g total | ~210g each)',
+        baseUnit: '20 Cookies (~4,220g total | ~211g each)',
         probeTemp: 'Core: Creamy Lime Cheesecake Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (Lime Core)', amount: '220g', unit: '' },
-          { name: 'Lime Curd / Condensed Milk + 30ml Lime Juice (Core)', amount: '110g', unit: '' },
-          { name: 'Digestive Biscuits (Crushed Coarse)', amount: '225g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
-          { name: 'Fresh Lime Zest (10g Dough + 5g Garnish)', amount: '15g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (Lime Core)', amount: '295g', unit: '' },
+          { name: 'Lime Curd / Condensed Milk + 40ml Lime Juice (Core)', amount: '145g', unit: '' },
+          { name: 'Digestive Biscuits (Crushed Coarse)', amount: '300g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' },
+          { name: 'Fresh Lime Zest (15g Dough + 5g Garnish)', amount: '20g', unit: '' }
         ],
         steps: [
-          'Freeze Key Lime Cores: Whisk 220g cream cheese, 110g lime curd/condensed milk, and 30ml fresh lime juice until thick. Scoop 15 x 22g dollops onto parchment and freeze solid 2+ hours.',
-          'Mix Biscuit Dough: Fold 225g crushed digestive biscuits, 300g white chocolate chips, and 10g fresh lime zest into 2,175g Master Base A on Speed 1 for 10s.',
-          'Stuff & Seal: Portion dough into 15 x ~180g pieces, flatten, enclose 1 frozen 22g key lime core completely, and chill/freeze 1 hour.',
+          'Freeze Key Lime Cores: Whisk 295g cream cheese, 145g lime curd/condensed milk, and 40ml fresh lime juice until thick. Scoop 20 x 22g dollops onto parchment and freeze solid 2+ hours.',
+          'Mix Biscuit Dough: Fold 300g crushed digestive biscuits, 400g white chocolate chips, and 15g fresh lime zest into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Seal: Portion dough into 20 x ~180g pieces, flatten, enclose 1 frozen 22g key lime core completely, and chill/freeze 1 hour.',
           'Bake & Garnish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges set. Rest 15 mins and finish with fresh lime zest and a pinch of digestive crumb.'
         ]
       },
@@ -1343,22 +1839,22 @@
         id: 'nyc-birthday-cake',
         title: 'Birthday Cake (Stuffed) NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,150g total | ~210g each)',
+        baseUnit: '20 Cookies (~4,215g total | ~211g each)',
         probeTemp: 'Core: Warm Cake-Batter Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (Cake Batter Core)', amount: '210g', unit: '' },
-          { name: 'Vanilla Sponge Crumb / Heat-Treated Flour + 60g Icing Sugar', amount: '120g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' },
-          { name: 'Rainbow Sugar Strands / Sprinkles (110g Dough + 40g Top)', amount: '150g', unit: '' },
-          { name: 'Clear Birthday Cake / Vanilla Extract', amount: '10g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (Cake Batter Core)', amount: '280g', unit: '' },
+          { name: 'Vanilla Sponge Crumb / Heat-Treated Flour + 80g Icing Sugar', amount: '160g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Rainbow Sugar Strands / Sprinkles (150g Dough + 50g Top)', amount: '200g', unit: '' },
+          { name: 'Clear Birthday Cake / Vanilla Extract', amount: '14g', unit: '' }
         ],
         steps: [
-          'Freeze Cake Batter Cores: Beat 210g cream cheese, 60g icing sugar, 60g fine vanilla cake crumb (or heat-treated flour), and 5g cake extract until thick. Scoop 15 x 22g balls and freeze solid 2+ hours.',
-          'Mix Funfetti Dough: Fold 375g white chocolate chips, 110g rainbow sprinkles, and 5g extract into 2,175g Master Base A on Speed 1 for 10s.',
-          'Stuff & Top: Scale 15 x ~175g dough portions, wrap tightly around each frozen 22g core, press tops into remaining 40g rainbow sprinkles, and chill 1 hour.',
+          'Freeze Cake Batter Cores: Beat 280g cream cheese, 80g icing sugar, 80g fine vanilla cake crumb (or heat-treated flour), and 7g cake extract until thick. Scoop 20 x 22g balls and freeze solid 2+ hours.',
+          'Mix Funfetti Dough: Fold 500g white chocolate chips, 150g rainbow sprinkles, and 7g extract into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Top: Scale 20 x ~175g dough portions, wrap tightly around each frozen 22g core, press tops into remaining 50g rainbow sprinkles, and chill 1 hour.',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until edges are lightly golden (pull promptly so sprinkles stay bright).'
         ]
       },
@@ -1366,44 +1862,44 @@
         id: 'nyc-biscoff-cheesecake',
         title: 'Biscoff Cheesecake NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,330g total | ~222g each)',
+        baseUnit: '20 Cookies (~4,455g total | ~223g each)',
         probeTemp: 'Core: 86°C–88°C (Cool Before Piping)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled Display (<5°C FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Lotus Biscoff Biscuits (225g Dough + 45g Crumb Dust)', amount: '270g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
-          { name: 'Philadelphia Cream Cheese (Whipped Crown)', amount: '250g', unit: '' },
-          { name: 'Double Cream (Whipped Crown)', amount: '120ml', unit: '' },
-          { name: 'Lotus Biscoff Smooth Spread + 40g Icing Sugar (Crown)', amount: '80g', unit: '' },
-          { name: 'Whole Lotus Biscoff Biscuits (Garnish)', amount: '15pc', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Lotus Biscoff Biscuits (300g Dough + 60g Crumb Dust)', amount: '360g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' },
+          { name: 'Philadelphia Cream Cheese (Whipped Crown)', amount: '335g', unit: '' },
+          { name: 'Double Cream (Whipped Crown)', amount: '160ml', unit: '' },
+          { name: 'Lotus Biscoff Smooth Spread + 55g Icing Sugar (Crown)', amount: '105g', unit: '' },
+          { name: 'Whole Lotus Biscoff Biscuits (Garnish)', amount: '20pc', unit: '' }
         ],
         steps: [
-          'Bake Cookie Base: Fold 225g crushed Lotus biscuits and 300g white chocolate chips into 2,175g Master Base A. Scale 15 x ~180g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely to room temperature.',
-          'Whip Biscoff Cheesecake Frosting: Whisk 250g cream cheese, 80g smooth Biscoff spread, and 40g icing sugar until smooth, then stream in 120ml double cream and whip to stiff peaks.',
-          'Assemble & Garnish: Pipe a tall ~30g rosette of Biscoff cheesecake frosting onto each cooled cookie, dust with 45g fine Biscoff crumb, and press 1 whole Lotus biscuit into the top.'
+          'Bake Cookie Base: Fold 300g crushed Lotus biscuits and 400g white chocolate chips into 2,915g Master Base A. Scale 20 x ~180g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely to room temperature.',
+          'Whip Biscoff Cheesecake Frosting: Whisk 335g cream cheese, 105g smooth Biscoff spread, and 55g icing sugar until smooth, then stream in 160ml double cream and whip to stiff peaks.',
+          'Assemble & Garnish: Pipe a tall ~30g rosette of Biscoff cheesecake frosting onto each cooled cookie, dust with 60g fine Biscoff crumb, and press 1 whole Lotus biscuit into the top.'
         ]
       },
       {
         id: 'nyc-creme-brulee',
         title: 'Crème Brûlée NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,225g total | ~215g each)',
+        baseUnit: '20 Cookies (~4,315g total | ~216g each)',
         probeTemp: 'Torch Sugar Until Glass-Crisp',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '2 Days Chilled (Torch Sugar Day-Of Service)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' },
-          { name: 'Whole Milk + 120ml Double Cream (Pastry Cream)', amount: '330ml', unit: '' },
-          { name: 'Egg Yolks (~4 Large Yolks — Pastry Cream)', amount: '75g', unit: '' },
-          { name: 'Caster Sugar + 30g Cornflour + 10g Vanilla Paste (Custard)', amount: '95g', unit: '' },
-          { name: 'White Caster Sugar (For Blowtorch Brûlée Crust)', amount: '180g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Whole Milk + 160ml Double Cream (Pastry Cream)', amount: '440ml', unit: '' },
+          { name: 'Egg Yolks (~5 Large Yolks — Pastry Cream)', amount: '100g', unit: '' },
+          { name: 'Caster Sugar + 40g Cornflour + 14g Vanilla Paste (Custard)', amount: '125g', unit: '' },
+          { name: 'White Caster Sugar (For Blowtorch Brûlée Crust)', amount: '240g', unit: '' }
         ],
         steps: [
-          'Cook Thick Vanilla Pastry Cream: Simmer 210ml milk, 120ml double cream, and 10g vanilla paste. Whisk 75g egg yolks, 65g caster sugar, and 30g cornflour; temper with hot milk, return to pan, and boil whisking constantly for 90s until thick. Cover surface with cling film and chill cold.',
-          'Bake Indented Cookies: Fold 375g white chocolate chips into 2,175g Master Base A. Scale 15 x ~170g balls, chill 2 hours, bake at 175°C for 11–13 mins, and immediately press a shallow well into the centre of each warm cookie with the back of a spoon. Cool completely.',
+          'Cook Thick Vanilla Pastry Cream: Simmer 280ml milk, 160ml double cream, and 14g vanilla paste. Whisk 100g egg yolks, 85g caster sugar, and 40g cornflour; temper with hot milk, return to pan, and boil whisking constantly for 90s until thick. Cover surface with cling film and chill cold.',
+          'Bake Indented Cookies: Fold 500g white chocolate chips into 2,915g Master Base A. Scale 20 x ~170g balls, chill 2 hours, bake at 175°C for 11–13 mins, and immediately press a shallow well into the centre of each warm cookie with the back of a spoon. Cool completely.',
           'Fill & Blowtorch Brûlée: Spoon 30g cold vanilla pastry cream into each cookie well, scatter 12g caster sugar evenly across the custard, and caramelize with a kitchen blowtorch until deep amber and glass-crisp.'
         ]
       },
@@ -1411,45 +1907,45 @@
         id: 'nyc-almond-croissant',
         title: 'Almond Croissant NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,300g total | ~220g each)',
+        baseUnit: '20 Cookies (~4,415g total | ~221g each)',
         probeTemp: 'Core: Baked Frangipane Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Ground Almonds (Frangipane Core)', amount: '140g', unit: '' },
-          { name: 'Unsalted Butter + 110g Icing Sugar (Frangipane Core)', amount: '220g', unit: '' },
-          { name: 'Whole Egg + 5g Almond Extract (Frangipane Core)', amount: '60g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
-          { name: 'Flaked Almonds (Exterior Coat)', amount: '225g', unit: '' },
-          { name: 'Icing Sugar (Post-Bake Dusting)', amount: '30g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Ground Almonds (Frangipane Core)', amount: '185g', unit: '' },
+          { name: 'Unsalted Butter + 145g Icing Sugar (Frangipane Core)', amount: '290g', unit: '' },
+          { name: 'Whole Eggs + 7g Almond Extract (Frangipane Core)', amount: '80g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' },
+          { name: 'Flaked Almonds (Exterior Coat)', amount: '300g', unit: '' },
+          { name: 'Icing Sugar (Post-Bake Dusting)', amount: '40g', unit: '' }
         ],
         steps: [
-          'Make & Freeze Frangipane Cores: Beat 110g softened butter and 110g icing sugar until creamy; beat in 140g ground almonds, 1 whole egg (55g), and 5g almond extract. Scoop 15 x 25g balls onto parchment and freeze solid 2+ hours.',
-          'Mix Dough: Fold 300g white chocolate chips into 2,175g Master Base A on Speed 1 for 10s.',
-          'Stuff & Almond Coat: Scale dough into 15 x ~165g pieces, wrap tightly around each frozen 25g frangipane core, and press the top half of each ball into 225g flaked almonds. Chill 1 hour.',
-          'Bake & Dust: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until flaked almonds are toasted golden. Cool 15 mins and dust heavily with 30g icing sugar.'
+          'Make & Freeze Frangipane Cores: Beat 145g softened butter and 145g icing sugar until creamy; beat in 185g ground almonds, 75g beaten egg, and 7g almond extract. Scoop 20 x 25g balls onto parchment and freeze solid 2+ hours.',
+          'Mix Dough: Fold 400g white chocolate chips into 2,915g Master Base A on Speed 1 for 10s.',
+          'Stuff & Almond Coat: Scale dough into 20 x ~165g pieces, wrap tightly around each frozen 25g frangipane core, and press the top half of each ball into 300g flaked almonds. Chill 1 hour.',
+          'Bake & Dust: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until flaked almonds are toasted golden. Cool 15 mins and dust heavily with 40g icing sugar.'
         ]
       },
       {
         id: 'nyc-coconut-guava',
         title: 'Coconut Guava NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,150g total | ~210g each)',
+        baseUnit: '20 Cookies (~4,215g total | ~211g each)',
         probeTemp: 'Core: Warm Guava Cheesecake Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Guava Paste / Guava Jam (Warm & Softened — Core)', amount: '180g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (Core)', amount: '150g', unit: '' },
-          { name: 'Desiccated Coconut (Lightly Toasted)', amount: '225g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Guava Paste / Guava Jam (Warm & Softened — Core)', amount: '240g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (Core)', amount: '200g', unit: '' },
+          { name: 'Desiccated Coconut (Lightly Toasted)', amount: '300g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' }
         ],
         steps: [
-          'Freeze Guava Cheesecake Cores: Warm 180g guava paste briefly so it softens, then beat with 150g cream cheese until marbled/smooth. Scoop 15 x 22g balls onto parchment and freeze solid 2+ hours.',
-          'Mix Coconut Dough: Toast 225g desiccated coconut at 160°C for 4–5 mins until pale golden and cool. Fold toasted coconut and 375g white chocolate chips into 2,175g Master Base A.',
-          'Stuff & Chill: Scale 15 x ~180g dough portions, wrap tightly around each frozen 22g guava core, and chill/freeze 1 hour.',
+          'Freeze Guava Cheesecake Cores: Warm 240g guava paste briefly so it softens, then beat with 200g cream cheese until marbled/smooth. Scoop 20 x 22g balls onto parchment and freeze solid 2+ hours.',
+          'Mix Coconut Dough: Toast 300g desiccated coconut at 160°C for 4–5 mins until pale golden and cool. Fold toasted coconut and 500g white chocolate chips into 2,915g Master Base A.',
+          'Stuff & Chill: Scale 20 x ~180g dough portions, wrap tightly around each frozen 22g guava core, and chill/freeze 1 hour.',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges set; rest 15 mins on tray.'
         ]
       },
@@ -1457,42 +1953,42 @@
         id: 'nyc-iced-oatmeal',
         title: 'Iced Oatmeal NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,060g total | ~204g each)',
+        baseUnit: '20 Cookies (~4,095g total | ~205g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Rolled Porridge Oats', amount: '375g', unit: '' },
-          { name: 'Ground Cassia Cinnamon (10g) + Ground Nutmeg (2g)', amount: '12g', unit: '' },
-          { name: 'White Chocolate Chips or Flame Raisins (Optional)', amount: '150g', unit: '' },
-          { name: 'Icing Sugar (Sieved — Craggy Vanilla Glaze)', amount: '300g', unit: '' },
-          { name: 'Whole Milk + 5g Vanilla Paste (Glaze)', amount: '45ml', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Rolled Porridge Oats', amount: '500g', unit: '' },
+          { name: 'Ground Cassia Cinnamon (13g) + Ground Nutmeg (3g)', amount: '16g', unit: '' },
+          { name: 'White Chocolate Chips or Flame Raisins (Optional)', amount: '200g', unit: '' },
+          { name: 'Icing Sugar (Sieved — Craggy Vanilla Glaze)', amount: '400g', unit: '' },
+          { name: 'Whole Milk + 7g Vanilla Paste (Glaze)', amount: '60ml', unit: '' }
         ],
         steps: [
-          'Mix Spiced Oatmeal Dough: Fold 375g rolled porridge oats, 12g cinnamon/nutmeg spice blend, and 150g white choc chips (or raisins) into 2,175g Master Base A on Speed 1 for 15s.',
-          'Shape & Bake: Scale 15 x ~180g tall craggy balls (leave peaks textured so the glaze catches the ridges), chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely.',
-          'Spiced Vanilla Dip: Whisk 300g sieved icing sugar, 45ml milk, and 5g vanilla paste into a thick white glaze. Lightly dip the craggy crown of each cooled cookie into the glaze so the peaks turn white while the valleys stay golden.'
+          'Mix Spiced Oatmeal Dough: Fold 500g rolled porridge oats, 16g cinnamon/nutmeg spice blend, and 200g white choc chips (or raisins) into 2,915g Master Base A on Speed 1 for 15s.',
+          'Shape & Bake: Scale 20 x ~180g tall craggy balls (leave peaks textured so the glaze catches the ridges), chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely.',
+          'Spiced Vanilla Dip: Whisk 400g sieved icing sugar, 60ml milk, and 7g vanilla paste into a thick white glaze. Lightly dip the craggy crown of each cooled cookie into the glaze so the peaks turn white while the valleys stay golden.'
         ]
       },
       {
         id: 'nyc-pecan-pie',
         title: 'Pecan Pie NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,180g total | ~212g each)',
+        baseUnit: '20 Cookies (~4,255g total | ~213g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Pecan Halves (Toasted & Chopped — Dough)', amount: '250g', unit: '' },
-          { name: 'Dark Chocolate Chunks (54%)', amount: '225g', unit: '' },
-          { name: 'Unsalted Butter + 120g Dark Brown Sugar + 120g Maple/Golden Syrup', amount: '300g', unit: '' },
-          { name: 'Double Cream (30ml) + Toasted Chopped Pecans (150g) + Maldon Salt (5g)', amount: '185g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Pecan Halves (Toasted & Chopped — Dough)', amount: '335g', unit: '' },
+          { name: 'Dark Chocolate Chunks (54%)', amount: '300g', unit: '' },
+          { name: 'Unsalted Butter + 160g Dark Brown Sugar + 160g Maple/Golden Syrup', amount: '400g', unit: '' },
+          { name: 'Double Cream (40ml) + Toasted Chopped Pecans (200g) + Maldon Salt (7g)', amount: '247g', unit: '' }
         ],
         steps: [
-          'Bake Indented Pecan Dough: Fold 250g toasted chopped pecans and 225g dark chocolate chunks into 2,175g Master Base A. Scale 15 x ~175g balls, chill 2 hours, bake at 175°C for 11–13 mins, and immediately press a deep thumb/spoon well into each warm cookie.',
-          'Cook Pecan Pie Filling: Simmer 60g butter, 120g dark brown sugar, 120g maple/golden syrup, and 30ml double cream on induction for 2–3 mins until thick caramel; fold in 150g toasted chopped pecans and 2g salt.',
+          'Bake Indented Pecan Dough: Fold 335g toasted chopped pecans and 300g dark chocolate chunks into 2,915g Master Base A. Scale 20 x ~175g balls, chill 2 hours, bake at 175°C for 11–13 mins, and immediately press a deep thumb/spoon well into each warm cookie.',
+          'Cook Pecan Pie Filling: Simmer 80g butter, 160g dark brown sugar, 160g maple/golden syrup, and 40ml double cream on induction for 2–3 mins until thick caramel; fold in 200g toasted chopped pecans and 3g salt.',
           'Fill & Salt: Spoon 30g warm pecan pie filling into the well of each warm cookie and finish with Maldon sea salt flakes.'
         ]
       },
@@ -1500,45 +1996,45 @@
         id: 'nyc-matcha-strawberry',
         title: 'Matcha Strawberry NYC Cookie',
         subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '15 Cookies (~3,150g total | ~210g each)',
+        baseUnit: '20 Cookies (~4,215g total | ~211g each)',
         probeTemp: 'Core: Strawberry Cheesecake Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Culinary / Ceremonial Matcha Powder (Sieved)', amount: '45g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (Strawberry Core)', amount: '210g', unit: '' },
-          { name: 'Strawberry Fruit Mix / Thick Jam + 20g Freeze-Dried Strawberry', amount: '120g', unit: '' },
-          { name: 'White Chocolate Chunks', amount: '450g', unit: '' },
-          { name: 'Freeze-Dried Strawberry Powder (Dusting)', amount: '15g', unit: '' }
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Culinary / Ceremonial Matcha Powder (Sieved)', amount: '60g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (Strawberry Core)', amount: '280g', unit: '' },
+          { name: 'Strawberry Fruit Mix / Thick Jam + 25g Freeze-Dried Strawberry', amount: '160g', unit: '' },
+          { name: 'White Chocolate Chunks', amount: '600g', unit: '' },
+          { name: 'Freeze-Dried Strawberry Powder (Dusting)', amount: '20g', unit: '' }
         ],
         steps: [
-          'Freeze Strawberry Cores: Beat 210g cream cheese, 100g thick strawberry jam/reduction, and 20g crushed freeze-dried strawberry until stiff and pink. Scoop 15 x 22g balls and freeze solid 2+ hours.',
-          'Mix Matcha Dough: Sieve 45g matcha powder over 2,175g Master Base A and paddle on Speed 1 for 20s until uniform vibrant green. Fold in 450g white chocolate chunks for 10s.',
-          'Stuff & Chill: Scale 15 x ~175g green dough portions, wrap tightly around each frozen 22g strawberry core, and chill/freeze 1 hour.',
-          'Bake & Dust: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins—pull as soon as edges set so matcha stays bright green. Dust cooled cookies with 15g freeze-dried strawberry powder.'
+          'Freeze Strawberry Cores: Beat 280g cream cheese, 135g thick strawberry jam/reduction, and 25g crushed freeze-dried strawberry until stiff and pink. Scoop 20 x 22g balls and freeze solid 2+ hours.',
+          'Mix Matcha Dough: Sieve 60g matcha powder over 2,915g Master Base A and paddle on Speed 1 for 20s until uniform vibrant green. Fold in 600g white chocolate chunks for 10s.',
+          'Stuff & Chill: Scale 20 x ~175g green dough portions, wrap tightly around each frozen 22g strawberry core, and chill/freeze 1 hour.',
+          'Bake & Dust: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins—pull as soon as edges set so matcha stays bright green. Dust cooled cookies with 20g freeze-dried strawberry powder.'
         ]
       },
 
-      // ==================== BASE B — DARK COCOA (8 FLAVOURS) ====================
+      // ==================== BASE B — DARK COCOA (8 FLAVOURS — 20 COOKIES PER TUB) ====================
       {
         id: 'nyc-black-forest',
         title: 'Black Forest NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,180g total | ~212g each)',
+        baseUnit: '20 Cookies (~4,255g total | ~213g each)',
         probeTemp: 'Core: Molten Cherry Compote Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Thick Black Cherry Compote / Jam (15x 22g Frozen Cores)', amount: '330g', unit: '' },
-          { name: 'White Chocolate Chunks', amount: '450g', unit: '' },
-          { name: 'Dark Chocolate Chips (54%–70%)', amount: '225g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Thick Black Cherry Compote / Jam (20x 22g Frozen Cores)', amount: '440g', unit: '' },
+          { name: 'White Chocolate Chunks', amount: '600g', unit: '' },
+          { name: 'Dark Chocolate Chips (54%–70%)', amount: '300g', unit: '' }
         ],
         steps: [
-          'Freeze Cherry Cores: Portion 15 x 22g dollops of thick black cherry compote/jam (330g total—reduce House Cherry Syrup + chopped cherries if runny so it holds shape) onto parchment and freeze solid 2+ hours.',
-          'Fold Chocolate: Fold 450g white chocolate chunks and 225g dark chocolate chips into 2,175g Master Base B on Speed 1 for 10–15s.',
-          'Stuff & Seal: Scale 15 x ~190g cocoa dough portions, flatten, wrap completely around each frozen 22g cherry core with tight seams, and chill/freeze 1 hour.',
+          'Freeze Cherry Cores: Portion 20 x 22g dollops of thick black cherry compote/jam (440g total—reduce House Cherry Syrup + chopped cherries if runny so it holds shape) onto parchment and freeze solid 2+ hours.',
+          'Fold Chocolate: Fold 600g white chocolate chunks and 300g dark chocolate chips into 2,915g Master Base B on Speed 1 for 10–15s.',
+          'Stuff & Seal: Scale 20 x ~190g cocoa dough portions, flatten, wrap completely around each frozen 22g cherry core with tight seams, and chill/freeze 1 hour.',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until edges set; rest 15 mins on tray before moving.'
         ]
       },
@@ -1546,43 +2042,43 @@
         id: 'nyc-tiramisu',
         title: 'Tiramisu (Filled) NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,225g total | ~215g each)',
+        baseUnit: '20 Cookies (~4,315g total | ~216g each)',
         probeTemp: 'Core: Mascarpone Espresso Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled Display (<5°C FIFO)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Castroni Espresso Powder (Fine Ground)', amount: '25g', unit: '' },
-          { name: 'Mascarpone Cheese (250g Core + 150g Top Crown)', amount: '400g', unit: '' },
-          { name: 'Icing Sugar + 20ml Espresso + 10g Vanilla (Mascarpone Mix)', amount: '110g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' },
-          { name: 'Dutch Dark Cocoa Powder (Heavy Dusting)', amount: '30g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Castroni Espresso Powder (Fine Ground)', amount: '34g', unit: '' },
+          { name: 'Mascarpone Cheese (335g Core + 200g Top Crown)', amount: '535g', unit: '' },
+          { name: 'Icing Sugar + 25ml Espresso + 14g Vanilla (Mascarpone Mix)', amount: '145g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Dutch Dark Cocoa Powder (Heavy Dusting)', amount: '40g', unit: '' }
         ],
         steps: [
-          'Prep Mascarpone Mix & Frozen Cores: Whisk 400g mascarpone, 80g icing sugar, 20ml cooled espresso, and 10g vanilla paste until thick. Scoop 15 x 22g dollops (330g) onto parchment and freeze solid 2+ hours; reserve remaining ~180g chilled for piping.',
-          'Mix Espresso Cocoa Dough: Fold 25g fine espresso powder and 375g white chocolate chips into 2,175g Master Base B on Speed 1 for 15s.',
-          'Stuff & Bake: Scale 15 x ~170g dough portions, enclose 1 frozen 22g mascarpone core in each, chill 1 hour, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely.',
-          'Finish: Pipe a neat ~12g dollop of reserved espresso mascarpone onto each cooled cookie and dust generously with 30g dark cocoa powder.'
+          'Prep Mascarpone Mix & Frozen Cores: Whisk 535g mascarpone, 105g icing sugar, 25ml cooled espresso, and 14g vanilla paste until thick. Scoop 20 x 22g dollops (440g) onto parchment and freeze solid 2+ hours; reserve remaining ~240g chilled for piping.',
+          'Mix Espresso Cocoa Dough: Fold 34g fine espresso powder and 500g white chocolate chips into 2,915g Master Base B on Speed 1 for 15s.',
+          'Stuff & Bake: Scale 20 x ~170g dough portions, enclose 1 frozen 22g mascarpone core in each, chill 1 hour, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Cool completely.',
+          'Finish: Pipe a neat ~12g dollop of reserved espresso mascarpone onto each cooled cookie and dust generously with 40g dark cocoa powder.'
         ]
       },
       {
         id: 'nyc-brownie-cookie',
         title: 'Brownie NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,040g total | ~203g each)',
+        baseUnit: '20 Cookies (~4,060g total | ~203g each)',
         probeTemp: 'Core: 84°C–86°C (Ultra-Fudgy)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 10–12 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Dark Chocolate Block (Hand-Chopped 15mm Chunks — 70%)', amount: '450g', unit: '' },
-          { name: 'Milk Chocolate Chunks', amount: '225g', unit: '' },
-          { name: 'Carnation Salted Caramel (Warm Drizzle)', amount: '180g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Dark Chocolate Block (Hand-Chopped 15mm Chunks — 70%)', amount: '600g', unit: '' },
+          { name: 'Milk Chocolate Chunks', amount: '300g', unit: '' },
+          { name: 'Carnation Salted Caramel (Warm Drizzle)', amount: '240g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Fold Chocolate Chunks: Fold 450g hand-chopped 70% dark chocolate chunks and 225g milk chocolate chunks into 2,175g Master Base B on Speed 1 for 10–15s.',
-          'Shape & Chill: Portion into 15 x ~190g tall craggy mounds and chill minimum 2 hours (or freeze).',
+          'Fold Chocolate Chunks: Fold 600g hand-chopped 70% dark chocolate chunks and 300g milk chocolate chunks into 2,915g Master Base B on Speed 1 for 10–15s.',
+          'Shape & Chill: Portion into 20 x ~190g tall craggy mounds and chill minimum 2 hours (or freeze).',
           'Bake Slightly Under: Bake at 175°C Dry Heat (Low Fan) for 10–12 mins ONLY—pull while centres still look soft so they set into a dense, fudgy brownie texture as they cool.',
           'Caramel & Salt Finish: Drizzle warm salted caramel over cookies on the tray and finish with Maldon sea salt flakes.'
         ]
@@ -1591,19 +2087,19 @@
         id: 'nyc-double-chocolate',
         title: 'Double Chocolate NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,075g total | ~205g each)',
+        baseUnit: '20 Cookies (~4,115g total | ~206g each)',
         probeTemp: 'Core: 86°C–88°C (Molten Chocolate)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–12 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Dark Chocolate Feves (70% Couverture)', amount: '450g', unit: '' },
-          { name: 'Milk Chocolate Callets / Chips', amount: '300g', unit: '' },
-          { name: 'Soft Caramel Fudge Cubes (10mm)', amount: '150g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Dark Chocolate Feves (70% Couverture)', amount: '600g', unit: '' },
+          { name: 'Milk Chocolate Callets / Chips', amount: '400g', unit: '' },
+          { name: 'Soft Caramel Fudge Cubes (10mm)', amount: '200g', unit: '' }
         ],
         steps: [
-          'Fold Inclusions: Fold 450g dark chocolate feves, 300g milk chocolate callets, and 150g soft caramel fudge cubes into 2,175g Master Base B on Speed 1 for 10–15s.',
-          'Scale & Shape: Portion into 15 x ~205g tall craggy balls (tuck any exposed fudge cubes slightly inside dough so they do not burn on the tray).',
+          'Fold Inclusions: Fold 600g dark chocolate feves, 400g milk chocolate callets, and 200g soft caramel fudge cubes into 2,915g Master Base B on Speed 1 for 10–15s.',
+          'Scale & Shape: Portion into 20 x ~205g tall craggy balls (tuck any exposed fudge cubes slightly inside dough so they do not burn on the tray).',
           'Chill & Bake: Chill minimum 2 hours (or freeze), then bake at 175°C Dry Heat (Low Fan) for 11–12 mins. Rest 15 mins on tray.'
         ]
       },
@@ -1611,20 +2107,20 @@
         id: 'nyc-oreo-2',
         title: 'Oreo 2.0 NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,255g total | ~217g each)',
+        baseUnit: '20 Cookies (~4,355g total | ~218g each)',
         probeTemp: 'Core: Molten Cookies & Cream Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'White Chocolate Spread / Ganache (Oreo Core)', amount: '240g', unit: '' },
-          { name: 'Crushed Oreo Biscuits (90g Core + 300g Dough + 75g Top)', amount: '465g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'White Chocolate Spread / Ganache (Oreo Core)', amount: '320g', unit: '' },
+          { name: 'Crushed Oreo Biscuits (120g Core + 400g Dough + 100g Top)', amount: '620g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' }
         ],
         steps: [
-          'Freeze Oreo Crème Cores: Stir 90g finely crushed Oreos into 240g white chocolate spread/thick ganache. Scoop 15 x 22g balls (330g total) onto parchment and freeze solid 2+ hours.',
-          'Mix Dough: Fold 300g coarsely broken Oreo pieces and 300g white chocolate chips into 2,175g Master Base B on Speed 1 for 10s.',
-          'Stuff & Crown: Scale 15 x ~185g dough portions, enclose 1 frozen 22g Oreo crème core in each, and press remaining 75g big Oreo chunks into the tops. Chill 1 hour.',
+          'Freeze Oreo Crème Cores: Stir 120g finely crushed Oreos into 320g white chocolate spread/thick ganache. Scoop 20 x 22g balls (440g total) onto parchment and freeze solid 2+ hours.',
+          'Mix Dough: Fold 400g coarsely broken Oreo pieces and 400g white chocolate chips into 2,915g Master Base B on Speed 1 for 10s.',
+          'Stuff & Crown: Scale 20 x ~185g dough portions, enclose 1 frozen 22g Oreo crème core in each, and press remaining 100g big Oreo chunks into the tops. Chill 1 hour.',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until edges set; rest 15 mins on tray.'
         ]
       },
@@ -1632,19 +2128,19 @@
         id: 'nyc-og-cookies-cream',
         title: 'OG Cookies & Cream NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,150g total | ~210g each)',
+        baseUnit: '20 Cookies (~4,215g total | ~211g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Oreo / Chocolate Sandwich Cookies (Coarse Quartered)', amount: '450g', unit: '' },
-          { name: 'White Chocolate Chunks', amount: '375g', unit: '' },
-          { name: 'Milk Chocolate Chips', amount: '150g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Oreo / Chocolate Sandwich Cookies (Coarse Quartered)', amount: '600g', unit: '' },
+          { name: 'White Chocolate Chunks', amount: '500g', unit: '' },
+          { name: 'Milk Chocolate Chips', amount: '200g', unit: '' }
         ],
         steps: [
-          'Fold Inclusions: Break 450g sandwich cookies into quarters (keep white crème intact). Fold cookies, 375g white chocolate chunks, and 150g milk chocolate chips into 2,175g Master Base B on Speed 1 for 10–15s.',
-          'Scale & Chill: Portion into 15 x ~210g tall craggy mounds and chill minimum 2 hours (or freeze).',
+          'Fold Inclusions: Break 600g sandwich cookies into quarters (keep white crème intact). Fold cookies, 500g white chocolate chunks, and 200g milk chocolate chips into 2,915g Master Base B on Speed 1 for 10–15s.',
+          'Scale & Chill: Portion into 20 x ~210g tall craggy mounds and chill minimum 2 hours (or freeze).',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until edges set; rest 15 mins on tray.'
         ]
       },
@@ -1652,21 +2148,21 @@
         id: 'nyc-dulce-pecan-brownie',
         title: 'Dulce Pecan Brownie NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,225g total | ~215g each)',
+        baseUnit: '20 Cookies (~4,315g total | ~216g each)',
         probeTemp: 'Core: Molten Dulce de Leche Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Thick Dulce de Leche / Carnation Caramel (15x 22g Cores)', amount: '330g', unit: '' },
-          { name: 'Toasted Pecan Halves (Roughly Chopped)', amount: '300g', unit: '' },
-          { name: 'Dark Chocolate Chunks (70%)', amount: '375g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Thick Dulce de Leche / Carnation Caramel (20x 22g Cores)', amount: '440g', unit: '' },
+          { name: 'Toasted Pecan Halves (Roughly Chopped)', amount: '400g', unit: '' },
+          { name: 'Dark Chocolate Chunks (70%)', amount: '500g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Freeze Dulce Cores: Scoop 15 x 22g dollops of thick dulce de leche (330g total) onto parchment-lined tray and freeze solid 2+ hours.',
-          'Fold Inclusions: Toast 300g pecans at 170°C for 6 mins and cool. Fold pecans and 375g dark chocolate chunks into 2,175g Master Base B.',
-          'Stuff & Chill: Scale 15 x ~190g dough portions, wrap tightly around each frozen 22g dulce core with zero gaps, and chill/freeze 1 hour.',
+          'Freeze Dulce Cores: Scoop 20 x 22g dollops of thick dulce de leche (440g total) onto parchment-lined tray and freeze solid 2+ hours.',
+          'Fold Inclusions: Toast 400g pecans at 170°C for 6 mins and cool. Fold pecans and 500g dark chocolate chunks into 2,915g Master Base B.',
+          'Stuff & Chill: Scale 20 x ~190g dough portions, wrap tightly around each frozen 22g dulce core with zero gaps, and chill/freeze 1 hour.',
           'Bake & Salt: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; immediately finish hot cookies with Maldon sea salt flakes and rest 15 mins.'
         ]
       },
@@ -1674,44 +2170,44 @@
         id: 'nyc-choc-peanut-butter',
         title: 'Chocolate Peanut Butter NYC Cookie',
         subCategory: 'Base B (Dark Cocoa)',
-        baseUnit: '15 Cookies (~3,225g total | ~215g each)',
+        baseUnit: '20 Cookies (~4,315g total | ~216g each)',
         probeTemp: 'Core: Molten Peanut Butter Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base B — Dark Cocoa Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Smooth Peanut Butter + 30g Icing Sugar (15x 22g Cores)', amount: '330g', unit: '' },
-          { name: "Peanut Butter Chips / Chopped Reese's Cups", amount: '375g', unit: '' },
-          { name: 'Dark Chocolate Chips (54%)', amount: '300g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Smooth Peanut Butter + 40g Icing Sugar (20x 22g Cores)', amount: '440g', unit: '' },
+          { name: "Peanut Butter Chips / Chopped Reese's Cups", amount: '500g', unit: '' },
+          { name: 'Dark Chocolate Chips (54%)', amount: '400g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Freeze Peanut Butter Cores: Stir 300g smooth peanut butter with 30g icing sugar (helps core hold body). Scoop 15 x 22g balls onto parchment and freeze solid 2+ hours.',
-          "Fold Inclusions: Fold 375g peanut butter chips / chopped Reese's cups and 300g dark chocolate chips into 2,175g Master Base B on Speed 1 for 10s.",
-          'Stuff & Chill: Scale 15 x ~190g dough portions, enclose 1 frozen 22g peanut butter core in each, and chill/freeze 1 hour.',
+          'Freeze Peanut Butter Cores: Stir 400g smooth peanut butter with 40g icing sugar (helps core hold body). Scoop 20 x 22g balls onto parchment and freeze solid 2+ hours.',
+          "Fold Inclusions: Fold 500g peanut butter chips / chopped Reese's cups and 400g dark chocolate chips into 2,915g Master Base B on Speed 1 for 10s.",
+          'Stuff & Chill: Scale 20 x ~190g dough portions, enclose 1 frozen 22g peanut butter core in each, and chill/freeze 1 hour.',
           'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; top with Maldon sea salt flakes and rest 15 mins.'
         ]
       },
 
-      // ==================== BASE C — RED VELVET (2 FLAVOURS) ====================
+      // ==================== BASE C — RED VELVET (2 FLAVOURS — 20 COOKIES PER TUB) ====================
       {
         id: 'nyc-red-velvet-monster',
         title: 'Red Velvet Cookie Monster',
         subCategory: 'Base C (Red Velvet)',
-        baseUnit: '15 Cookies (~3,300g total | ~220g each)',
+        baseUnit: '20 Cookies (~4,415g total | ~221g each)',
         probeTemp: 'Core: Gooey Choc-Chip Dough Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Master Base C — Red Velvet Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Master Base A Dough + 120g Mini Choc Chips (15x 30g Cores)', amount: '450g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' },
-          { name: 'Dark Chocolate Chunks (54%)', amount: '300g', unit: '' }
+          { name: 'Master Base C — Red Velvet Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Master Base A Dough + 160g Mini Choc Chips (20x 30g Cores)', amount: '600g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Dark Chocolate Chunks (54%)', amount: '400g', unit: '' }
         ],
         steps: [
-          'Prep Frozen Cookie Dough Cores: Mix 330g Master Base A dough with 120g mini chocolate chips. Roll into 15 x 30g balls (450g total) and freeze solid for 2+ hours.',
-          'Mix Red Velvet Outer Dough: Fold 375g white chocolate chips and 300g dark chocolate chunks into 2,175g Master Base C on Speed 1 for 10s.',
-          'Stuff & Seal: Scale 15 x ~190g Red Velvet portions, flatten each, wrap tightly around 1 frozen 30g chocolate-chip cookie dough core, and chill 1 hour.',
+          'Prep Frozen Cookie Dough Cores: Mix 440g Master Base A dough with 160g mini chocolate chips. Roll into 20 x 30g balls (600g total) and freeze solid for 2+ hours.',
+          'Mix Red Velvet Outer Dough: Fold 500g white chocolate chips and 400g dark chocolate chunks into 2,915g Master Base C on Speed 1 for 10s.',
+          'Stuff & Seal: Scale 20 x ~190g Red Velvet portions, flatten each, wrap tightly around 1 frozen 30g chocolate-chip cookie dough core, and chill 1 hour.',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins so the Red Velvet outer shell bakes crisp-tender while the inner cookie-dough core stays soft and gooey.'
         ]
       },
@@ -1719,65 +2215,65 @@
         id: 'nyc-red-velvet-og',
         title: 'Red Velvet NYC Cookie',
         subCategory: 'Base C (Red Velvet)',
-        baseUnit: '15 Cookies (~3,150g total | ~210g each)',
+        baseUnit: '20 Cookies (~4,055g total | ~203g each)',
         probeTemp: 'Core: Warm Cream Cheese Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base C — Red Velvet Dough (1 Tub)', amount: '2175g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (Cold — Core)', amount: '270g', unit: '' },
-          { name: 'Caster Sugar (55g) + Vanilla Bean Paste (5g) (Core)', amount: '60g', unit: '' },
-          { name: 'White Chocolate Chunks', amount: '525g', unit: '' }
+          { name: 'Master Base C — Red Velvet Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (Cold — Core)', amount: '360g', unit: '' },
+          { name: 'Caster Sugar (73g) + Vanilla Bean Paste (7g) (Core)', amount: '80g', unit: '' },
+          { name: 'White Chocolate Chunks', amount: '700g', unit: '' }
         ],
         steps: [
-          'Freeze Cream Cheese Cores: Beat 270g cold cream cheese, 55g caster sugar, and 5g vanilla paste until smooth. Scoop 15 x 22g balls onto parchment and freeze solid 2+ hours.',
-          'Fold White Chocolate: Fold 525g white chocolate chunks into 2,175g Master Base C on Speed 1 for 10s.',
-          'Stuff & Chill: Scale 15 x ~180g Red Velvet portions, wrap tightly around each frozen 22g cheesecake core, and chill/freeze 1 hour.',
+          'Freeze Cream Cheese Cores: Beat 360g cold cream cheese, 73g caster sugar, and 7g vanilla paste until smooth. Scoop 20 x 22g balls onto parchment and freeze solid 2+ hours.',
+          'Fold White Chocolate: Fold 700g white chocolate chunks into 2,915g Master Base C on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~180g Red Velvet portions, wrap tightly around each frozen 22g cheesecake core, and chill/freeze 1 hour.',
           'Bake: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until edges set; rest 15 mins on tray.'
         ]
       },
 
-      // ==================== BASE D — SPICED PUMPKIN & GINGERBREAD (4 FLAVOURS) ====================
+      // ==================== BASE D — SPICED PUMPKIN & GINGERBREAD (4 FLAVOURS — 20 COOKIES PER TUB) ====================
       {
         id: 'nyc-brown-butter-pumpkin-cinn',
         title: 'Brown Butter Pumpkin Cinnamon Roll NYC Cookie',
         subCategory: 'Base D (Spiced Pumpkin & Ginger)',
-        baseUnit: '15 Cookies (~3,225g total | ~215g each)',
+        baseUnit: '20 Cookies (~4,300g total | ~215g each)',
         probeTemp: 'Core: 86°C–88°C',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1 Tub)', amount: '2235g', unit: '' },
-          { name: 'Toasted Milk Powder + 30g Browned Butter (Brown Butter Boost)', amount: '60g', unit: '' },
-          { name: 'Unsalted Butter + 120g Brown Sugar + 15g Cinnamon (Swirl Paste)', amount: '210g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '300g', unit: '' },
-          { name: 'Cream Cheese (180g) + Butter (60g) + Icing Sugar (180g) (Glaze)', amount: '420g', unit: '' }
+          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1/3 of 30L Batch)', amount: '2980g', unit: '' },
+          { name: 'Toasted Milk Powder + 40g Browned Butter (Brown Butter Boost)', amount: '80g', unit: '' },
+          { name: 'Unsalted Butter + 160g Brown Sugar + 20g Cinnamon (Swirl Paste)', amount: '280g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '400g', unit: '' },
+          { name: 'Cream Cheese (240g) + Butter (80g) + Icing Sugar (240g) (Glaze)', amount: '560g', unit: '' }
         ],
         steps: [
-          'Brown Butter & Cinnamon Swirl: Fold 60g brown-butter paste and 300g white chocolate chips into 2,235g Master Base D. Mix 75g softened butter, 120g dark brown sugar, and 15g cinnamon into a paste and fold gently 2–3 times by hand to leave cinnamon ribbons.',
-          'Scale & Bake: Portion into 15 x ~185g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Rest 15 mins until warm.',
-          'Cream Cheese Glaze: Beat 180g cream cheese, 60g softened butter, and 180g sieved icing sugar until smooth, and pipe/drizzle ~28g over each warm cookie.'
+          'Brown Butter & Cinnamon Swirl: Fold 80g brown-butter paste and 400g white chocolate chips into 2,980g Master Base D. Mix 100g softened butter, 160g dark brown sugar, and 20g cinnamon into a paste and fold gently 2–3 times by hand to leave cinnamon ribbons.',
+          'Scale & Bake: Portion into 20 x ~185g balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–13 mins. Rest 15 mins until warm.',
+          'Cream Cheese Glaze: Beat 240g cream cheese, 80g softened butter, and 240g sieved icing sugar until smooth, and pipe/drizzle ~28g over each warm cookie.'
         ]
       },
       {
         id: 'nyc-caramel-cheesecake-ginger',
         title: 'Caramel Cheesecake Gingerbread NYC Cookie',
         subCategory: 'Base D (Spiced Pumpkin & Ginger)',
-        baseUnit: '15 Cookies (~3,285g total | ~219g each)',
+        baseUnit: '20 Cookies (~4,275g total | ~214g each)',
         probeTemp: 'Core: Warm Cheesecake Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1 Tub)', amount: '2235g', unit: '' },
-          { name: 'Black Treacle / Molasses (30g) + Ground Ginger (10g)', amount: '40g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (270g) + Caster Sugar (60g) (Frozen Cores)', amount: '330g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' },
-          { name: 'Carnation Salted Caramel (Warm Drizzle) + Maldon Salt (3g)', amount: '225g', unit: '' }
+          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1/3 of 30L Batch)', amount: '2980g', unit: '' },
+          { name: 'Black Treacle / Molasses (40g) + Ground Ginger (15g)', amount: '55g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (360g) + Caster Sugar (80g) (Frozen Cores)', amount: '440g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Carnation Salted Caramel (Warm Drizzle) + Maldon Salt (4g)', amount: '300g', unit: '' }
         ],
         steps: [
-          'Freeze Cheesecake Cores: Beat 270g cold cream cheese and 60g caster sugar until smooth. Scoop 15 x 22g balls onto parchment and freeze solid 2+ hours.',
-          'Gingerbread Dough Boost: Paddle 30g black treacle/molasses and 10g ground ginger into 2,235g Master Base D on Speed 1 for 15s until dark gingerbread brown, then fold in 375g white chocolate chips.',
-          'Stuff & Chill: Scale 15 x ~175g dough portions, wrap tightly around each frozen 22g cheesecake core, and chill/freeze 1 hour.',
+          'Freeze Cheesecake Cores: Beat 360g cold cream cheese and 80g caster sugar until smooth. Scoop 20 x 22g balls onto parchment and freeze solid 2+ hours.',
+          'Gingerbread Dough Boost: Paddle 40g black treacle/molasses and 15g ground ginger into 2,980g Master Base D on Speed 1 for 15s until dark gingerbread brown, then fold in 500g white chocolate chips.',
+          'Stuff & Chill: Scale 20 x ~175g dough portions, wrap tightly around each frozen 22g cheesecake core, and chill/freeze 1 hour.',
           'Bake & Drizzle: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; rest 15 mins, drizzle warm salted caramel across the tops, and finish with a pinch of Maldon sea salt.'
         ]
       },
@@ -1785,20 +2281,20 @@
         id: 'nyc-choco-pumpkin-flan',
         title: 'Choco-Pumpkin Flan NYC Cookie',
         subCategory: 'Base D (Spiced Pumpkin & Ginger)',
-        baseUnit: '15 Cookies (~3,360g total | ~224g each)',
+        baseUnit: '20 Cookies (~4,480g total | ~224g each)',
         probeTemp: 'Top with Chilled Set Flan Disc',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '2 Days Chilled Display (<5°C FIFO)',
         ingredients: [
-          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1 Tub)', amount: '2235g', unit: '' },
-          { name: 'Dutch-Processed Dark Cocoa Powder (Sieved)', amount: '90g', unit: '' },
-          { name: 'Dark Chocolate Chips (54%)', amount: '375g', unit: '' },
-          { name: 'Set Caramel Flan Custard Rounds (15x 40g Chilled Discs)', amount: '600g', unit: '' },
-          { name: 'Dark Caramel Syrup (Glaze Brush)', amount: '60g', unit: '' }
+          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1/3 of 30L Batch)', amount: '2980g', unit: '' },
+          { name: 'Dutch-Processed Dark Cocoa Powder (Sieved)', amount: '120g', unit: '' },
+          { name: 'Dark Chocolate Chips (54%)', amount: '500g', unit: '' },
+          { name: 'Set Caramel Flan Custard Rounds (20x 40g Chilled Discs)', amount: '800g', unit: '' },
+          { name: 'Dark Caramel Syrup (Glaze Brush)', amount: '80g', unit: '' }
         ],
         steps: [
-          'Prep Set Flan Rounds (Day Before): Whisk 250ml whole milk, 150ml condensed milk, 2 whole eggs + 2 yolks, and 5g vanilla; bake in 15x 6cm greased silicone moulds in a water bath at 150°C for 25 mins until just set, then chill overnight.',
-          'Mix & Bake Choco-Pumpkin Cookies: Paddle 90g sieved dark cocoa and 375g dark chocolate chips into 2,235g Master Base D. Scale 15 x ~180g balls, flatten slightly into 8cm discs, chill 2 hours, and bake at 175°C for 11–13 mins. Cool completely.',
+          'Prep Set Flan Rounds (Day Before): Whisk 330ml whole milk, 200ml condensed milk, 3 whole eggs + 2 yolks, and 7g vanilla; bake in 20x 6cm greased silicone moulds in a water bath at 150°C for 25 mins until just set, then chill overnight.',
+          'Mix & Bake Choco-Pumpkin Cookies: Paddle 120g sieved dark cocoa and 500g dark chocolate chips into 2,980g Master Base D. Scale 20 x ~180g balls, flatten slightly into 8cm discs, chill 2 hours, and bake at 175°C for 11–13 mins. Cool completely.',
           'Top with Flan: Unmould 1 chilled 40g caramel flan disc onto the centre of each cooled cookie and brush with 4g dark caramel syrup.'
         ]
       },
@@ -1806,100 +2302,100 @@
         id: 'nyc-salted-caramel-pumpkin',
         title: 'Salted Caramel Pumpkin Cheesecake NYC Cookie',
         subCategory: 'Base D (Spiced Pumpkin & Ginger)',
-        baseUnit: '15 Cookies (~3,245g total | ~216g each)',
+        baseUnit: '20 Cookies (~4,325g total | ~216g each)',
         probeTemp: 'Core: Warm Cheesecake Centre',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '3 Days Chilled / 48h Ambient Display (FIFO)',
         ingredients: [
-          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1 Tub)', amount: '2235g', unit: '' },
-          { name: 'Full-Fat Cream Cheese (270g) + Caster Sugar (60g) (Frozen Cores)', amount: '330g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '375g', unit: '' },
-          { name: 'Carnation Salted Caramel (Warm Drizzle)', amount: '225g', unit: '' },
-          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '5g', unit: '' }
+          { name: 'Master Base D — Spiced Pumpkin & Ginger Dough (1/3 of 30L Batch)', amount: '2980g', unit: '' },
+          { name: 'Full-Fat Cream Cheese (360g) + Caster Sugar (80g) (Frozen Cores)', amount: '440g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '500g', unit: '' },
+          { name: 'Carnation Salted Caramel (Warm Drizzle)', amount: '300g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
         ],
         steps: [
-          'Freeze Cheesecake Cores: Beat 270g cold cream cheese and 60g caster sugar until smooth. Scoop 15 x 22g balls onto parchment and freeze solid 2+ hours.',
-          'Mix Dough: Fold 375g white chocolate chips into 2,235g Master Base D on Speed 1 for 10s.',
-          'Stuff & Chill: Scale 15 x ~175g dough portions, wrap tightly around each frozen 22g cheesecake core, and chill/freeze 1 hour.',
+          'Freeze Cheesecake Cores: Beat 360g cold cream cheese and 80g caster sugar until smooth. Scoop 20 x 22g balls onto parchment and freeze solid 2+ hours.',
+          'Mix Dough: Fold 500g white chocolate chips into 2,980g Master Base D on Speed 1 for 10s.',
+          'Stuff & Chill: Scale 20 x ~175g dough portions, wrap tightly around each frozen 22g cheesecake core, and chill/freeze 1 hour.',
           'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; rest 15 mins, drizzle warm salted caramel, and sprinkle Maldon sea salt flakes.'
         ]
       },
 
-      // ==================== SPECIALTY / GF / PROTEIN (4 STANDALONE FORMULAS) ====================
+      // ==================== SPECIALTY / GF / PROTEIN (4 STANDALONE FORMULAS — 20 COOKIES) ====================
       {
         id: 'nyc-protein-double-choc',
         title: 'Protein Double Chocolate Chip NYC Cookie (Standalone)',
         subCategory: 'Specialty / GF / Protein',
-        baseUnit: '15 Cookies (~2,970g total | ~198g each)',
+        baseUnit: '20 Cookies (~3,960g total | ~198g each)',
         probeTemp: 'Core: 82°C–84°C (Do Not Overbake)',
         targetTime: 'Rational SCC: 170°C Dry Heat | Low Fan | 10–11 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Rolled Oats (Blended to Fine Oat Flour)', amount: '900g', unit: '' },
-          { name: 'Chocolate Whey/Casein Blend Protein Powder', amount: '450g', unit: '' },
-          { name: 'Dutch-Processed Dark Cocoa Powder', amount: '120g', unit: '' },
-          { name: 'Unsalted Butter or Coconut Oil (Softened)', amount: '360g', unit: '' },
-          { name: 'Light Soft Brown Sugar', amount: '375g', unit: '' },
-          { name: 'Whole Free-Range Eggs (~5 Large)', amount: '275g', unit: '' },
-          { name: 'Dark Chocolate Chips (70%)', amount: '450g', unit: '' },
-          { name: 'Baking Powder (12g) + Fine Sea Salt (6g)', amount: '18g', unit: '' }
+          { name: 'Rolled Oats (Blended to Fine Oat Flour)', amount: '1200g', unit: '' },
+          { name: 'Chocolate Whey/Casein Blend Protein Powder', amount: '600g', unit: '' },
+          { name: 'Dutch-Processed Dark Cocoa Powder', amount: '160g', unit: '' },
+          { name: 'Unsalted Butter or Coconut Oil (Softened)', amount: '480g', unit: '' },
+          { name: 'Light Soft Brown Sugar', amount: '500g', unit: '' },
+          { name: 'Whole Free-Range Eggs (~7 Large)', amount: '365g', unit: '' },
+          { name: 'Dark Chocolate Chips (70%)', amount: '600g', unit: '' },
+          { name: 'Baking Powder (16g) + Fine Sea Salt (8g)', amount: '24g', unit: '' }
         ],
         steps: [
-          'Cream Fat & Sugar: Cream 360g softened butter/coconut oil and 375g light brown sugar on Speed 2 for 2 mins until smooth.',
-          'Add Eggs: Beat in 275g whole eggs until emulsified.',
-          'Fold Dry & Protein: Add 900g fine oat flour, 450g chocolate protein powder, 120g cocoa powder, 12g baking powder, and 6g sea salt. Mix on Speed 1 for 20 seconds MAX (overmixing whey protein makes cookies rubbery), then fold in 450g dark chocolate chips.',
-          'Shape & Bake: Portion 15 x ~195g balls, chill 30 mins, and bake at 170°C Dry Heat (Low Fan) for 10–11 mins ONLY—pull while still soft in the centre.'
+          'Cream Fat & Sugar: Cream 480g softened butter/coconut oil and 500g light brown sugar on Speed 2 for 2 mins until smooth.',
+          'Add Eggs: Beat in 365g whole eggs until emulsified.',
+          'Fold Dry & Protein: Add 1,200g fine oat flour, 600g chocolate protein powder, 160g cocoa powder, 16g baking powder, and 8g sea salt. Mix on Speed 1 for 20 seconds MAX (overmixing whey protein makes cookies rubbery), then fold in 600g dark chocolate chips.',
+          'Shape & Bake: Portion 20 x ~195g balls, chill 30 mins, and bake at 170°C Dry Heat (Low Fan) for 10–11 mins ONLY—pull while still soft in the centre.'
         ]
       },
       {
         id: 'nyc-protein-choc-chip',
         title: 'Protein Chocolate Chip NYC Cookie (Standalone)',
         subCategory: 'Specialty / GF / Protein',
-        baseUnit: '15 Cookies (~3,050g total | ~203g each)',
+        baseUnit: '20 Cookies (~4,065g total | ~203g each)',
         probeTemp: 'Core: 82°C–84°C (Do Not Overbake)',
         targetTime: 'Rational SCC: 170°C Dry Heat | Low Fan | 10–11 Mins',
         shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
         ingredients: [
-          { name: 'Rolled Oats (Blended to Fine Oat Flour)', amount: '975g', unit: '' },
-          { name: 'Vanilla Whey/Casein Blend Protein Powder', amount: '450g', unit: '' },
-          { name: 'Unsalted Butter (Softened)', amount: '360g', unit: '' },
-          { name: 'Light Soft Brown Sugar', amount: '375g', unit: '' },
-          { name: 'Whole Free-Range Eggs (~5 Large)', amount: '275g', unit: '' },
-          { name: 'Vanilla Bean Paste', amount: '15g', unit: '' },
-          { name: 'Dark & Milk Chocolate Chips', amount: '450g', unit: '' },
-          { name: 'Baking Powder (12g) + Fine Sea Salt (6g)', amount: '18g', unit: '' }
+          { name: 'Rolled Oats (Blended to Fine Oat Flour)', amount: '1300g', unit: '' },
+          { name: 'Vanilla Whey/Casein Blend Protein Powder', amount: '600g', unit: '' },
+          { name: 'Unsalted Butter (Softened)', amount: '480g', unit: '' },
+          { name: 'Light Soft Brown Sugar', amount: '500g', unit: '' },
+          { name: 'Whole Free-Range Eggs (~7 Large)', amount: '365g', unit: '' },
+          { name: 'Vanilla Bean Paste', amount: '20g', unit: '' },
+          { name: 'Dark & Milk Chocolate Chips', amount: '600g', unit: '' },
+          { name: 'Baking Powder (16g) + Fine Sea Salt (8g)', amount: '24g', unit: '' }
         ],
         steps: [
-          'Cream Butter & Sugar: Beat 360g softened butter and 375g light brown sugar on Speed 2 for 2 mins.',
-          'Wet Mix: Beat in 275g whole eggs and 15g vanilla bean paste until smooth.',
-          'Fold Dry & Chips: Add 975g fine oat flour, 450g vanilla protein powder, 12g baking powder, and 6g sea salt; mix on Speed 1 for 20s MAX, then fold in 450g chocolate chips.',
-          'Bake: Portion 15 x ~200g balls, chill 30 mins, and bake at 170°C Dry Heat (Low Fan) for 10–11 mins.'
+          'Cream Butter & Sugar: Beat 480g softened butter and 500g light brown sugar on Speed 2 for 2 mins.',
+          'Wet Mix: Beat in 365g whole eggs and 20g vanilla bean paste until smooth.',
+          'Fold Dry & Chips: Add 1,300g fine oat flour, 600g vanilla protein powder, 16g baking powder, and 8g sea salt; mix on Speed 1 for 20s MAX, then fold in 600g chocolate chips.',
+          'Bake: Portion 20 x ~200g balls, chill 30 mins, and bake at 170°C Dry Heat (Low Fan) for 10–11 mins.'
         ]
       },
       {
         id: 'nyc-gf-choc-chip',
         title: 'Gluten-Free Chocolate Chip NYC Cookie (Standalone)',
         subCategory: 'Specialty / GF / Protein',
-        baseUnit: '15 Cookies (~3,100g total | ~207g each)',
+        baseUnit: '20 Cookies (~4,135g total | ~207g each)',
         probeTemp: 'Core: 86°C–88°C (Allergen Segregated)',
         targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
         shelfLife: '4 Days Sealed GF Container / 3 Mos Frozen (-18°C)',
         ingredients: [
-          { name: 'Doves Farm Gluten-Free Plain White Flour Blend', amount: '1050g', unit: '' },
-          { name: 'Xanthan Gum (Binds GF Crumb)', amount: '8g', unit: '' },
-          { name: 'Cornflour', amount: '60g', unit: '' },
-          { name: 'Unsalted Butter (Cold Cubed 12°C–14°C)', amount: '630g', unit: '' },
-          { name: 'Light Soft Brown Sugar', amount: '480g', unit: '' },
-          { name: 'White Caster Sugar', amount: '270g', unit: '' },
-          { name: 'Whole Free-Range Eggs (~4 Large)', amount: '220g', unit: '' },
-          { name: 'Dark & Milk Chocolate Chunks (Certified GF)', amount: '675g', unit: '' },
-          { name: 'Baking Powder (12g) + Bicarb (6g) + Sea Salt (10g)', amount: '28g', unit: '' }
+          { name: 'Doves Farm Gluten-Free Plain White Flour Blend', amount: '1400g', unit: '' },
+          { name: 'Xanthan Gum (Binds GF Crumb)', amount: '11g', unit: '' },
+          { name: 'Cornflour', amount: '80g', unit: '' },
+          { name: 'Unsalted Butter (Cold Cubed 12°C–14°C)', amount: '840g', unit: '' },
+          { name: 'Light Soft Brown Sugar', amount: '640g', unit: '' },
+          { name: 'White Caster Sugar', amount: '360g', unit: '' },
+          { name: 'Whole Free-Range Eggs (~5–6 Large)', amount: '295g', unit: '' },
+          { name: 'Dark & Milk Chocolate Chunks (Certified GF)', amount: '900g', unit: '' },
+          { name: 'Baking Powder (16g) + Bicarb (8g) + Sea Salt (13g)', amount: '37g', unit: '' }
         ],
         steps: [
           'Allergen Control: Sanitize mixer bowl, paddle, scales, and trays thoroughly before starting to prevent wheat cross-contamination.',
-          'Cream Cold Butter & Sugars: Mix 630g cold cubed butter, 480g brown sugar, and 270g caster sugar on Speed 1–2 for 3 mins until combined.',
-          'Add Eggs & GF Dry Mix: Beat in 220g eggs, then add 1,050g Doves Farm GF flour, 8g xanthan gum, 60g cornflour, 12g baking powder, 6g bicarb, and 10g salt. Mix 30s on Speed 1, then fold in 675g GF chocolate chunks.',
-          'Mandatory Hydration Rest: Scale 15 x ~205g balls and chill minimum 60 mins (or overnight) so GF rice/potato starches absorb moisture and eliminate grittiness.',
+          'Cream Cold Butter & Sugars: Mix 840g cold cubed butter, 640g brown sugar, and 360g caster sugar on Speed 1–2 for 3 mins until combined.',
+          'Add Eggs & GF Dry Mix: Beat in 295g eggs, then add 1,400g Doves Farm GF flour, 11g xanthan gum, 80g cornflour, 16g baking powder, 8g bicarb, and 13g salt. Mix 30s on Speed 1, then fold in 900g GF chocolate chunks.',
+          'Mandatory Hydration Rest: Scale 20 x ~205g balls and chill minimum 60 mins (or overnight) so GF rice/potato starches absorb moisture and eliminate grittiness.',
           'Bake: Bake on clean parchment-lined trays at 175°C Dry Heat (Low Fan) for 11–13 mins.'
         ]
       },
@@ -1937,14 +2433,14 @@
     }));
 
     const SAMPLE_SPECS = [
-      // ==================== NYC COOKIES: MASTER BASES (PINNED AT TOP) ====================
+      // ==================== NYC COOKIES: MASTER BASES (30L MIXER = 60 COOKIES -> 3x 20-COOKIE TUBS) ====================
       {
         id: 'nyc-master-base-a',
         title: 'MASTER BASE A — Golden Vanilla NYC Cookie Dough (30L Mixer)',
         section: 'recipes',
         category: 'NYC Cookies',
         subCategory: '0. Master Bases (30L Mixer)',
-        baseUnit: '60 Cookies (~8,740g → 4x 2,175g Tubs)',
+        baseUnit: '60 Cookies (~8,745g → 3x 2,915g Tubs of 20)',
         probeTemp: 'Dough Temp <18°C (Cold Cubed Butter)',
         targetTime: '30L Planetary Paddle | 6 Mins Mix',
         shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
@@ -1965,7 +2461,7 @@
           'Cream Butter & Sugars: Add 1920g cold cubed butter, 1440g light brown sugar, and 780g caster sugar to 30L bowl. Mix on Speed 1 for 1 min to break up cubes, then Speed 2 for 2–3 mins until just combined and sandy-creamy (do NOT over-whip air into dough).',
           'Emulsify Eggs & Vanilla: Scrape down bowl, add 660g cold eggs and 45g vanilla bean paste in two additions on Speed 1 until smooth.',
           'Dry Incorporation: Add 3300g plain flour, 240g cornflour, 48g baking powder, 24g bicarb, and 42g fine sea salt all at once. Pulse/mix on Speed 1 for 45–60 seconds MAX until flour streaks just disappear.',
-          'Divide into 15-Cookie Tubs: Weigh finished base dough (~8,740g) equally into 4 airtight tubs of exactly 2,175g each (15 cookies per tub). Label FIFO and chill (<4°C) or fold in flavor inclusions immediately.'
+          'Divide into 3x 20-Cookie Tubs: Weigh finished base dough (~8,745g) equally into 3 airtight tubs of exactly 2,915g each (20 cookies per tub — zero leftover scrap). Label FIFO and chill (<4°C) or fold in flavor inclusions immediately.'
         ],
         timestamp: 1732200900000
       },
@@ -1975,7 +2471,7 @@
         section: 'recipes',
         category: 'NYC Cookies',
         subCategory: '0. Master Bases (30L Mixer)',
-        baseUnit: '60 Cookies (~8,740g → 4x 2,175g Tubs)',
+        baseUnit: '60 Cookies (~8,745g → 3x 2,915g Tubs of 20)',
         probeTemp: 'Dough Temp <18°C (Cold Cubed Butter)',
         targetTime: '30L Planetary Paddle | 6 Mins Mix',
         shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
@@ -1997,7 +2493,7 @@
           'Cream Butter & Sugars: Mix 1920g cold cubed butter, 1500g light brown sugar, and 720g caster sugar on Speed 1 (1 min) then Speed 2 (2–3 mins) until combined without aerating.',
           'Eggs & Vanilla: Scrape bowl, add 660g cold eggs and 45g vanilla bean paste on Speed 1 until smooth.',
           'Dry Incorporation: Sift 480g dark cocoa powder with 2820g plain flour, 240g cornflour, 48g baking powder, 30g bicarb, and 45g sea salt. Mix on Speed 1 for 45–60s MAX until just combined.',
-          'Divide into 15-Cookie Tubs: Weigh finished cocoa base (~8,740g) into 4 airtight tubs of exactly 2,175g each (15 cookies per tub) and label FIFO.'
+          'Divide into 3x 20-Cookie Tubs: Weigh finished cocoa base (~8,745g) into 3 airtight tubs of exactly 2,915g each (20 cookies per tub — zero leftover scrap) and label FIFO.'
         ],
         timestamp: 1732200890000
       },
@@ -2007,7 +2503,7 @@
         section: 'recipes',
         category: 'NYC Cookies',
         subCategory: '0. Master Bases (30L Mixer)',
-        baseUnit: '60 Cookies (~8,770g → 4x 2,175g Tubs)',
+        baseUnit: '60 Cookies (~8,745g → 3x 2,915g Tubs of 20)',
         probeTemp: 'Dough Temp <18°C (Cold Cubed Butter)',
         targetTime: '30L Planetary Paddle | 6 Mins Mix',
         shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
@@ -2030,7 +2526,7 @@
           'Cream Butter & Sugars: In 30L mixer with paddle, mix 1920g cold cubed butter, 1380g light brown sugar, and 840g caster sugar on Speed 1–2 for 3 mins until combined.',
           'Wet & Colour Emulsion: Beat in 660g cold eggs, 45g vanilla paste, 35g red gel colour, and 20g vinegar until deep crimson.',
           'Dry Incorporation: Add 3180g plain flour, 120g cocoa powder, 240g cornflour, 48g baking powder, 24g bicarb, and 42g salt. Mix on Speed 1 for 45–60s MAX until uniform.',
-          'Divide into 15-Cookie Tubs: Scale into 4 airtight tubs of exactly 2,175g each (15 cookies per tub) and label FIFO.'
+          'Divide into 3x 20-Cookie Tubs: Scale into 3 airtight tubs of exactly 2,915g each (20 cookies per tub — zero leftover scrap) and label FIFO.'
         ],
         timestamp: 1732200880000
       },
@@ -2040,7 +2536,7 @@
         section: 'recipes',
         category: 'NYC Cookies',
         subCategory: '0. Master Bases (30L Mixer)',
-        baseUnit: '60 Cookies (~8,940g → 4x 2,235g Tubs)',
+        baseUnit: '60 Cookies (~8,940g → 3x 2,980g Tubs of 20)',
         probeTemp: 'Dough Temp <18°C (Blotted Pumpkin)',
         targetTime: '30L Planetary Paddle | 7 Mins Mix',
         shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
@@ -2064,7 +2560,7 @@
           'Blot Pumpkin Puree: Spread 480g pumpkin puree onto triple-layered kitchen paper for 10 mins to remove excess surface water (prevents cakey spread).',
           'Cream & Wet Mix: Mix 1860g cold cubed butter, 1500g dark brown sugar, and 720g caster sugar on Speed 1–2 for 3 mins. Beat in blotted pumpkin puree, 550g cold eggs, and 45g vanilla.',
           'Dry Incorporation: Add 3420g plain flour, 240g cornflour, cinnamon, ginger, nutmeg/cloves, 48g baking powder, 24g bicarb, and 42g salt. Mix on Speed 1 for 45–60s MAX.',
-          'Divide into 15-Cookie Tubs: Scale into 4 airtight tubs of 2,235g each (15 cookies per tub) and label FIFO.'
+          'Divide into 3x 20-Cookie Tubs: Scale into 3 airtight tubs of 2,980g each (20 cookies per tub — zero leftover scrap) and label FIFO.'
         ],
         timestamp: 1732200870000
       },
@@ -3163,6 +3659,7 @@
     let managerPin = '1404';
 
     window.currentSection = 'home';
+    let currentDepartment = null; // 'kitchen' | 'bakehouse' | 'bar' | null
     let currentCategory = 'all';
     let currentSubGroup = null;
     let searchQuery = '';
@@ -3237,7 +3734,12 @@
                   db.collection("lula_specs").doc(doc.id).delete().catch(() => {});
                   return;
                 }
-                items.push({ id: doc.id, ...doc.data() });
+                const data = { id: doc.id, ...doc.data() };
+                if ((data.category || '').trim().toLowerCase() === 'cookies') {
+                  data.category = 'NYC Cookies';
+                  db.collection("lula_specs").doc(doc.id).set({ category: 'NYC Cookies' }, { merge: true }).catch(() => {});
+                }
+                items.push(data);
               });
               const existingIds = new Set(items.map(s => s.id));
               const existingTitles = new Set(items.map(s => (s.title || '').trim().toLowerCase()));
@@ -3245,7 +3747,7 @@
               const upgradedItems = items.map(existing => {
                 if (upgradePrefixes.some(p => existing.id && existing.id.startsWith(p))) {
                   const fresh = SAMPLE_SPECS.find(s => s.id === existing.id);
-                  if (fresh && (existing.steps || []).length < (fresh.steps || []).length) {
+                  if (fresh && ((existing.steps || []).length < (fresh.steps || []).length || (existing.baseUnit || '') !== (fresh.baseUnit || ''))) {
                     db.collection("lula_specs").doc(fresh.id).set(fresh, { merge: true }).catch(() => {});
                     return fresh;
                   }
@@ -3277,9 +3779,9 @@
     }
 
     function mergeMissingSampleSpecsLocally() {
-      const current = (Array.isArray(window.specs) ? [...window.specs] : []).filter(
-        s => !LEGACY_COOKIE_IDS.has(s.id)
-      );
+      const current = (Array.isArray(window.specs) ? [...window.specs] : [])
+        .filter(s => !LEGACY_COOKIE_IDS.has(s.id))
+        .map(s => (s.category || '').trim().toLowerCase() === 'cookies' ? { ...s, category: 'NYC Cookies' } : s);
       const byId = new Map(current.map(s => [s.id, s]));
       const existingTitles = new Set(current.map(s => (s.title || '').trim().toLowerCase()));
       let changed = current.length !== (window.specs || []).length;
@@ -3315,9 +3817,34 @@
     function getAllCategoriesForSection(sec) {
       const set = new Set(DEFAULT_CATEGORIES[sec] || []);
       (window.specs || []).forEach(s => {
-        if (s.section === sec && s.category && s.category.trim()) set.add(s.category.trim());
+        const effectiveSec = (s.section === 'barista') ? 'recipes' : s.section;
+        if (effectiveSec === sec && s.category && s.category.trim()) {
+          const cleanCat = s.category.trim();
+          if (cleanCat.toLowerCase() === 'cookies') {
+            set.add('NYC Cookies');
+          } else {
+            set.add(cleanCat);
+          }
+        }
       });
       return Array.from(set);
+    }
+
+    function getDepartmentForCategory(catName) {
+      const lower = (catName || '').trim().toLowerCase();
+      if (!lower) return 'kitchen';
+      for (const dept of RECIPE_DEPARTMENTS) {
+        if (dept.categories.some(c => c.toLowerCase() === lower)) {
+          return dept.id;
+        }
+      }
+      if (lower.includes('bake') || lower.includes('cookie') || lower.includes('brownie') || lower.includes('cake') || lower.includes('pudding') || lower.includes('pie')) {
+        return 'bakehouse';
+      }
+      if (lower.includes('bar') || lower.includes('syrup') || lower.includes('espresso') || lower.includes('matcha') || lower.includes('cocktail') || lower.includes('drink') || lower.includes('foam')) {
+        return 'bar';
+      }
+      return 'kitchen';
     }
 
     function handleSmartPaste(raw) {
@@ -3339,7 +3866,7 @@
           let sec = line.replace(/^Section\s*:\s*/i, '').trim().toLowerCase();
           if (sec.includes('prep') || sec.includes('recipe')) sec = 'recipes';
           else if (sec.includes('sop') || sec.includes('kitchen')) sec = 'sops';
-          else if (sec.includes('bar') || sec.includes('drink') || sec.includes('barista')) sec = 'barista';
+          else if (sec.includes('bar') || sec.includes('drink') || sec.includes('barista')) sec = 'recipes';
           document.getElementById('import-section').value = sec;
           updateCategoryDropdown(sec);
           updateSubCategoryDropdown(sec);
@@ -3413,7 +3940,8 @@
     function getExistingSubCategories(sectionVal, categoryVal) {
       const set = new Set();
       (window.specs || []).forEach(s => {
-        if (s.section === sectionVal && (!categoryVal || (s.category || '').toLowerCase() === categoryVal.toLowerCase())) {
+        const effectiveSec = (s.section === 'barista') ? 'recipes' : s.section;
+        if (effectiveSec === sectionVal && (!categoryVal || (s.category || '').toLowerCase() === categoryVal.toLowerCase())) {
           const sc = (s.subCategory || '').trim();
           if (sc) set.add(sc);
         }
@@ -3505,6 +4033,7 @@
 
     function setSection(sec) {
       window.currentSection = sec;
+      currentDepartment = null;
       currentCategory = 'all';
       currentSubGroup = null;
       updateManagerToolbarButtons();
@@ -3512,8 +4041,29 @@
       renderActiveView();
     }
 
+    function openDepartment(deptId) {
+      currentDepartment = deptId;
+      currentCategory = 'all';
+      currentSubGroup = null;
+      renderCategoryPills();
+      renderCatalog();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToDepartments() {
+      currentDepartment = null;
+      currentCategory = 'all';
+      currentSubGroup = null;
+      renderCategoryPills();
+      renderCatalog();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function setCategory(cat) {
       currentCategory = cat.toLowerCase();
+      if (window.currentSection === 'recipes' && currentCategory !== 'all' && !currentDepartment) {
+        currentDepartment = getDepartmentForCategory(cat);
+      }
       currentSubGroup = null;
       renderCategoryPills();
       renderCatalog();
@@ -3553,12 +4103,50 @@
       wrapper.classList.remove('hidden');
 
       const el = document.getElementById('category-pills');
-      const cats = ["All", ...getAllCategoriesForSection(window.currentSection)];
-      let pillsHtml = cats.map(c => `
-        <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
-          currentCategory === c.toLowerCase() ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
-        }">${c}</button>
-      `).join('');
+      let pillsHtml = '';
+
+      if (window.currentSection === 'recipes') {
+        pillsHtml += `
+          <button type="button" onclick="backToDepartments()" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+            !currentDepartment && currentCategory === 'all'
+              ? 'bg-brand-forest text-brand-cream shadow-2xs'
+              : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+          }">All Departments</button>
+        `;
+
+        RECIPE_DEPARTMENTS.forEach(dept => {
+          const isActiveDept = currentDepartment === dept.id;
+          pillsHtml += `
+            <button type="button" onclick="openDepartment('${dept.id}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+              isActiveDept
+                ? 'bg-brand-forest text-brand-cream shadow-2xs'
+                : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+            }">${dept.label}</button>
+          `;
+        });
+
+        if (currentDepartment) {
+          const activeDeptObj = RECIPE_DEPARTMENTS.find(d => d.id === currentDepartment);
+          const deptCats = activeDeptObj ? activeDeptObj.categories : [];
+          pillsHtml += `<span class="h-4 w-px bg-brand-border"></span>`;
+          deptCats.forEach(c => {
+            pillsHtml += `
+              <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+                currentCategory === c.toLowerCase()
+                  ? 'bg-brand-rust text-white shadow-2xs'
+                  : 'bg-brand-cream/80 border border-brand-border text-brand-forest hover:bg-brand-cream'
+              }">${c}</button>
+            `;
+          });
+        }
+      } else {
+        const cats = ["All", ...getAllCategoriesForSection(window.currentSection)];
+        pillsHtml += cats.map(c => `
+          <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+            currentCategory === c.toLowerCase() ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+          }">${c}</button>
+        `).join('');
+      }
 
       if (currentSubGroup) {
         pillsHtml += `
@@ -3663,8 +4251,18 @@
       const list = document.getElementById('catalog-view');
       const empty = document.getElementById('empty-state');
 
-      const baseFiltered = (window.specs || []).filter(item => {
-        if (item.section !== window.currentSection) return false;
+      // Treat legacy 'barista' section specs as part of 'recipes' under LULA Bar
+      const allSectionSpecs = (window.specs || []).filter(item => {
+        if (window.currentSection === 'recipes') {
+          return item.section === 'recipes' || item.section === 'barista';
+        }
+        return item.section === window.currentSection;
+      });
+
+      const baseFiltered = allSectionSpecs.filter(item => {
+        if (currentDepartment && window.currentSection === 'recipes') {
+          if (getDepartmentForCategory(item.category) !== currentDepartment) return false;
+        }
         if (currentCategory !== 'all' && item.category?.toLowerCase() !== currentCategory) return false;
         if (searchQuery) {
           const hay = `${item.title || ''} ${item.category || ''} ${item.subCategory || ''}`.toLowerCase();
@@ -3709,18 +4307,26 @@
         const subItems = allInCat.filter(it => (it.subCategory || '').trim() === subName);
         const meta = getSubGroupMeta(subName, subItems);
 
-        const masterItems = subItems.filter(it =>
-          meta.masterMatch(it) ||
-          (it.subCategory || '').startsWith('0. Master') ||
-          (it.title || '').toUpperCase().startsWith('MASTER BASE') ||
-          (it.title || '').toUpperCase().startsWith('MASTER COOKIE PIE')
-        );
+        // Always pull the matching Master Base recipe for Base A / B / C / D / Cookie Pies and pin it sticky at top
+        const masterItems = [];
+        allSectionSpecs.forEach(it => {
+          const isExplicitMaster =
+            meta.masterMatch(it) ||
+            ((it.subCategory || '').trim() === subName && (
+              (it.subCategory || '').startsWith('0. Master') ||
+              (it.title || '').toUpperCase().startsWith('MASTER BASE') ||
+              (it.title || '').toUpperCase().startsWith('MASTER COOKIE PIE')
+            ));
+          if (isExplicitMaster && !masterItems.some(m => m.id === it.id)) {
+            masterItems.push(it);
+          }
+        });
         const masterIds = new Set(masterItems.map(it => it.id));
         const fillingItems = subItems
           .filter(it => !masterIds.has(it.id))
           .sort((a, b) => (a.title || '').localeCompare(b.title || ''));
 
-        document.getElementById('active-count').textContent = `${subItems.length} specs`;
+        document.getElementById('active-count').textContent = `${fillingItems.length + masterItems.length} specs`;
 
         return `
           <div class="space-y-4">
@@ -3741,12 +4347,13 @@
             </div>
 
             ${masterItems.length > 0 ? `
-              <div class="space-y-2">
+              <div class="sticky top-[96px] z-20 bg-brand-cream/95 backdrop-blur-xs pt-1 pb-2.5 px-1 -mx-1 border-b border-brand-terracotta/30 space-y-1.5 shadow-xs rounded-b-xl">
                 <div class="flex items-center justify-between px-1">
                   <h4 class="text-[11px] font-black uppercase tracking-wider text-brand-terracotta flex items-center gap-1.5">
-                    <i class="ph-bold ph-star-four"></i>
-                    <span>Master Base Recipe (Pinned Top)</span>
+                    <i class="ph-bold ph-push-pin"></i>
+                    <span>Master Base Recipe (Pinned Top — 30L Mixer = 60 Cookies)</span>
                   </h4>
+                  <span class="text-[10px] font-bold text-brand-rust">Tap to open base mix</span>
                 </div>
                 <div class="flex flex-col gap-2">
                   ${masterItems.map(m => renderRow(m, true)).join('')}
@@ -3758,7 +4365,7 @@
               <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1">
                 <h4 class="text-[11px] font-black uppercase tracking-wider text-brand-forest flex items-center gap-1.5">
                   <i class="ph-bold ph-cookie text-brand-rust"></i>
-                  <span>${masterItems.length > 0 ? 'Fillings & Variations (15-Cookie / 1x Pan Batches)' : 'Specs in Sub-Group'}</span>
+                  <span>${masterItems.length > 0 ? 'Innards, Loads & Fillings (20-Cookie Tub Batches — Use 2x / 3x in Modal)' : 'Specs in Sub-Group'}</span>
                 </h4>
                 <span class="text-[11px] font-mono text-brand-forest/60">${fillingItems.length}</span>
               </div>
@@ -3808,7 +4415,15 @@
           return `
             <div class="space-y-3 pt-1">
               <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1.5">
-                <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">${catName} — Choose Sub-Group</h3>
+                <div class="flex items-center gap-2">
+                  ${currentCategory !== 'all' ? `
+                    <button type="button" onclick="setCategory('all')" class="px-2.5 py-1 rounded-lg bg-brand-cream hover:bg-brand-border text-brand-forest text-xs font-bold flex items-center gap-1 transition">
+                      <i class="ph-bold ph-arrow-left text-xs"></i>
+                      <span>Sections</span>
+                    </button>
+                  ` : ''}
+                  <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">${catName} — Choose Sub-Group</h3>
+                </div>
                 <span class="text-[11px] font-semibold text-brand-forest/65">${distinctSubs.length} sub-groups • ${catItems.length} total specs</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -3842,7 +4457,15 @@
         return `
           <div class="space-y-2 pt-1">
             <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1">
-              <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">${catName}</h3>
+              <div class="flex items-center gap-2">
+                ${currentCategory !== 'all' && window.currentSection === 'recipes' ? `
+                  <button type="button" onclick="setCategory('all')" class="px-2.5 py-1 rounded-lg bg-brand-cream hover:bg-brand-border text-brand-forest text-xs font-bold flex items-center gap-1 transition">
+                    <i class="ph-bold ph-arrow-left text-xs"></i>
+                    <span>Sections</span>
+                  </button>
+                ` : ''}
+                <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">${catName}</h3>
+              </div>
               <span class="text-[11px] font-semibold text-brand-forest/60">${sorted.length}</span>
             </div>
             <div class="flex flex-col gap-2">
@@ -3852,17 +4475,118 @@
         `;
       };
 
+      // Level 3: Inside a specific Sub-Group (e.g., Base A -> Master Base pinned top + fillings below)
       if (currentSubGroup) {
-        const subCategoryItems = (window.specs || []).filter(
-          it => it.section === window.currentSection && (it.subCategory || '').trim() === currentSubGroup
+        const subCategoryItems = allSectionSpecs.filter(
+          it => (it.subCategory || '').trim() === currentSubGroup
         );
         if (currentSubGroup === 'Cookie Pie Flavours') {
-          const pieBase = (window.specs || []).find(it => it.id === 'cookie-pie-master-base');
+          const pieBase = allSectionSpecs.find(it => it.id === 'cookie-pie-master-base');
           if (pieBase && !subCategoryItems.some(x => x.id === pieBase.id)) {
             subCategoryItems.unshift({ ...pieBase, subCategory: 'Cookie Pie Flavours' });
           }
         }
         list.innerHTML = renderSingleSubGroupDetail(currentSubGroup, subCategoryItems);
+        return;
+      }
+
+      // Level 1 (Recipes Root, no search): Show LULA Kitchen, LULA Bakehouse & LULA Bar department cards
+      if (window.currentSection === 'recipes' && !currentDepartment && currentCategory === 'all' && !searchQuery) {
+        document.getElementById('active-count').textContent = `${allSectionSpecs.length} total specs`;
+        list.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-brand-border pb-2">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-wider text-brand-rust">Select Department</p>
+                <h3 class="text-base sm:text-lg font-black text-brand-forest uppercase">LULA Recipe Departments</h3>
+              </div>
+              <span class="text-xs font-semibold text-brand-forest/70">3 Departments</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${RECIPE_DEPARTMENTS.map(dept => {
+                const deptSpecs = allSectionSpecs.filter(s => getDepartmentForCategory(s.category) === dept.id);
+                const secCount = dept.categories.length;
+                return `
+                  <button type="button" onclick="openDepartment('${dept.id}')" class="bg-white hover:bg-brand-cream/70 border-2 border-brand-border hover:border-brand-terracotta rounded-2xl p-6 text-left shadow-xs hover:shadow-md transition flex flex-col justify-between gap-5 group active:scale-[0.99]">
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="w-11 h-11 rounded-xl bg-brand-forest group-hover:bg-brand-terracotta text-brand-cream flex items-center justify-center text-xl transition">
+                          <i class="ph-bold ${dept.icon}"></i>
+                        </div>
+                        <span class="bg-brand-cream text-brand-rust border border-brand-border text-[10px] font-black uppercase px-2.5 py-1 rounded-full">${dept.badge}</span>
+                      </div>
+                      <div>
+                        <h4 class="text-lg font-black text-brand-forest uppercase tracking-tight group-hover:text-brand-terracotta transition">${dept.label}</h4>
+                        <p class="text-xs text-brand-forest/75 mt-1 leading-relaxed">${dept.desc}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-brand-border/70 text-xs font-bold text-brand-rust">
+                      <span>${secCount} Sections • ${deptSpecs.length} Specs</span>
+                      <span class="flex items-center gap-1">Open <i class="ph-bold ph-arrow-right group-hover:translate-x-0.5 transition"></i></span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Level 2 (Inside LULA Kitchen / Bakehouse / Bar, category = 'all', no search): Show clickable Section cards
+      if (window.currentSection === 'recipes' && currentDepartment && currentCategory === 'all' && !searchQuery) {
+        const deptObj = RECIPE_DEPARTMENTS.find(d => d.id === currentDepartment);
+        const deptCats = new Set(deptObj ? deptObj.categories : []);
+        allSectionSpecs.forEach(s => {
+          if (getDepartmentForCategory(s.category) === currentDepartment && s.category) {
+            deptCats.add(s.category.trim());
+          }
+        });
+        const orderedDeptCats = Array.from(deptCats);
+        document.getElementById('active-count').textContent = `${baseFiltered.length} specs`;
+
+        list.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-brand-border p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="backToDepartments()" class="px-3 py-1.5 rounded-xl bg-brand-forest hover:bg-brand-rust text-brand-cream text-xs font-bold flex items-center gap-1.5 transition">
+                  <i class="ph-bold ph-arrow-left"></i>
+                  <span>All Departments</span>
+                </button>
+                <div>
+                  <h3 class="text-base font-black text-brand-forest uppercase">${deptObj ? deptObj.label : 'Department'} — Sections</h3>
+                  <p class="text-xs text-brand-forest/70">${deptObj ? deptObj.desc : ''}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${orderedDeptCats.map(catName => {
+                const catSpecs = baseFiltered.filter(it => (it.category || '').trim().toLowerCase() === catName.toLowerCase());
+                const safeCat = catName.replace(/'/g, "\\'");
+                const subCount = new Set(catSpecs.map(s => (s.subCategory || '').trim()).filter(sc => sc && !sc.startsWith('0. Master'))).size;
+                return `
+                  <button type="button" onclick="setCategory('${safeCat}')" class="bg-white hover:bg-brand-cream/65 border-2 border-brand-border hover:border-brand-terracotta rounded-2xl p-5 text-left shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4 group active:scale-[0.99]">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="bg-brand-forest text-brand-cream text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide">${deptObj ? deptObj.label : 'Section'}</span>
+                        <span class="text-xs font-black text-brand-terracotta">${catSpecs.length} specs</span>
+                      </div>
+                      <h4 class="text-base font-black text-brand-forest group-hover:text-brand-terracotta transition">${catName}</h4>
+                      <p class="text-[11px] text-brand-forest/75">
+                        ${subCount > 0 ? `${subCount} clickable sub-groups (Master Bases + Fillings)` : `View all ${catSpecs.length} recipes in ${catName}`}
+                      </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60 text-xs font-bold text-brand-rust">
+                      <span>Open ${catName}</span>
+                      <i class="ph-bold ph-arrow-right group-hover:translate-x-0.5 transition"></i>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
         return;
       }
 
