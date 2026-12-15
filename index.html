@@ -153,7 +153,7 @@
           <p class="lula-tagline text-[10px] font-bold uppercase text-brand-rust">A Place For Every Moment • Greetland</p>
           <h2 class="lula-wordmark text-xl sm:text-2xl font-bold uppercase text-brand-forest mt-0.5">LULA Hub</h2>
         </div>
-        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-brand-border text-brand-forest">2027 Kitchen &amp; Bar OS</span>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-brand-border text-brand-forest">Kitchen &amp; Bar OS</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -327,12 +327,12 @@
       </div>
       <h3 class="text-sm font-bold text-brand-forest uppercase tracking-wider">No matching cards found</h3>
       <p class="text-xs text-brand-forest/70 mt-1 max-w-sm mx-auto">
-        Clear your search/filter or tap "Staff Mode" at the top right (PIN: 1404) to add a new SOP or recipe.
+        Clear your search/filter or unlock Manager Mode at the top right to add a new SOP or recipe.
       </p>
     </div>
   </main>
 
-  <!-- MASTER UNIFIED SOP & RECIPE MODAL (WITH 3-PHOTO VISUALS + ALLERGENS + MANAGER TRAINING SIGN-OFF) -->
+  <!-- MASTER UNIFIED SOP & RECIPE MODAL -->
   <div id="detail-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-xs hidden flex items-center justify-center p-2 sm:p-4">
     <div id="modal-container" class="bg-white w-full max-w-5xl max-h-[96vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-brand-border">
       <div class="px-5 py-3 border-b border-brand-border flex items-center justify-between bg-brand-cream/70 shrink-0 gap-3">
@@ -722,673 +722,6 @@
       return (n > 0 ? '+£' : '-£') + Math.abs(n).toFixed(2);
     }
 
-    const STORAGE_KEYS = {
-      specs: 'lula_hub_specs_v8',
-      stockState: 'lula_hub_stock_state_v2',
-      haccp: 'lula_hub_haccp_v1',
-      pin: 'lula_hub_pin_v1',
-      kitchenRoster: 'lula_hub_kitchen_roster_v1',
-      baristaRoster: 'lula_hub_barista_roster_v1'
-    };
-
-    const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const STORAGE_ZONES = ['Fridges', 'Freezers', 'Dry Store & Chem', 'Barista & Drinks'];
-    const DEFAULT_KITCHEN_ROSTER = ['Craig', 'Jen', 'Sam'];
-    const DEFAULT_BARISTA_ROSTER = ['Head Barista', 'Sam'];
-    let kitchenRoster = loadFromStorage(STORAGE_KEYS.kitchenRoster, DEFAULT_KITCHEN_ROSTER);
-    let baristaRoster = loadFromStorage(STORAGE_KEYS.baristaRoster, DEFAULT_BARISTA_ROSTER);
-
-    const DEFAULT_CATEGORIES = {
-      recipes: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs', 'Bakes', 'NYC Cookies', 'Cookie Pies', 'House Syrups & Cold Foams'],
-      sops: ['Breakfast', 'Brunch', 'Lunch', 'Sides & Garnishes', 'Kitchen Specials'],
-      barista_sops: ['Espresso & Hot Drinks', 'Iced & Cold Brew', 'Matcha & Specialty', 'Barista Specials']
-    };
-
-    const SOP_DEPARTMENTS = [
-      {
-        id: 'kitchen_sops',
-        sectionKey: 'sops',
-        label: 'Kitchen SOPs',
-        badge: 'Hot Line • Brunch • Specials',
-        icon: 'ph-fork-knife',
-        desc: 'Breakfast, Brunch, Lunch, Kitchen Specials & Pass plating cards.'
-      },
-      {
-        id: 'barista_sops',
-        sectionKey: 'barista_sops',
-        label: 'Barista SOPs',
-        badge: 'Espresso • Iced • Matcha • Specials',
-        icon: 'ph-coffee',
-        desc: 'Espresso calibration, iced builds, matcha ratios & seasonal drink specials.'
-      }
-    ];
-
-    const RECIPE_DEPARTMENTS = [
-      {
-        id: 'kitchen',
-        label: 'LULA Kitchen',
-        badge: 'Hot Line • Prep • Doughs',
-        icon: 'ph-cooking-pot',
-        desc: 'Main Recipes, Sauces & Dressings, Bread & Doughs.',
-        categories: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs']
-      },
-      {
-        id: 'bakehouse',
-        label: 'LULA Bakehouse',
-        badge: '30L Mixer • Bakes • Cookies',
-        icon: 'ph-cookie',
-        desc: 'Bakes, NYC Cookies (Bases A–D + Fillings), and Cookie Pies.',
-        categories: ['Bakes', 'NYC Cookies', 'Cookie Pies']
-      },
-      {
-        id: 'bar',
-        label: 'LULA Bar Prep',
-        badge: 'Batch Syrups & Cold Foams',
-        icon: 'ph-drop',
-        desc: 'House Syrups, Fruit Mixes, Concentrates & Cold Foam base batches.',
-        categories: ['House Syrups & Cold Foams']
-      }
-    ];
-
-    const DEFAULT_SUPPLIERS = {
-      brakes: {
-        id: 'brakes',
-        name: 'Brakes',
-        shortLabel: 'Brakes',
-        days: ['Monday', 'Wednesday', 'Friday'],
-        daysText: 'Mon / Wed / Fri',
-        minOrder: 150.00,
-        isStanding: false,
-        standingEnabled: false,
-        notes: 'Core dry/chilled/frozen; min £150'
-      },
-      pilgrims: {
-        id: 'pilgrims',
-        name: "Pilgrim's",
-        shortLabel: "Pilgrim's",
-        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        daysText: 'Mon – Fri',
-        minOrder: 200.00,
-        isStanding: false,
-        standingEnabled: false,
-        notes: 'Min order £200.00; watch backup routing when under minimum'
-      },
-      zanfish: {
-        id: 'zanfish',
-        name: 'Zanfish',
-        shortLabel: 'Zanfish',
-        days: ['Monday', 'Wednesday', 'Friday'],
-        daysText: 'Mon / Wed / Fri',
-        minOrder: 0.00,
-        isStanding: false,
-        standingEnabled: false,
-        notes: 'Fresh fish & avocado value lines'
-      },
-      sykes: {
-        id: 'sykes',
-        name: 'Sykes House Farm',
-        shortLabel: 'Sykes Farm',
-        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        daysText: 'Mon – Sat',
-        minOrder: 0.00,
-        isStanding: false,
-        standingEnabled: false,
-        notes: 'Local butchery: Cumberland Sausages Code 907, Patties 9094C, Pork Butt 316'
-      },
-      rogers: {
-        id: 'rogers',
-        name: 'Rogers Bakery',
-        shortLabel: 'Rogers Bakery',
-        days: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        daysText: 'Tue – Sat',
-        minOrder: 0.00,
-        isStanding: true,
-        standingEnabled: true,
-        notes: 'Standing order Tue–Sat (Sourdough & XL Pullman); toggleable per run'
-      },
-      milkman: {
-        id: 'milkman',
-        name: 'Milkman',
-        shortLabel: 'Milkman',
-        days: ['Monday', 'Wednesday', 'Friday'],
-        daysText: 'Mon / Wed / Fri',
-        minOrder: 0.00,
-        isStanding: true,
-        standingEnabled: true,
-        notes: 'Standing order Mon/Wed/Fri; toggleable per run'
-      }
-    };
-
-    const DEFAULT_STOCK_ITEMS = [
-      // FRIDGES
-      { id: 'eggs_180', name: 'Free Range Eggs (15 doz / 180)', zone: 'Fridges', sku: '5029219', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 32.49, backupSupplier: 'pilgrims', backupPrice: 36.98, quickCount: true, standingLine: false },
-      { id: 'liquid_egg_yolk', name: 'Liquid Egg Yolk Free Range (1kg)', zone: 'Fridges', sku: 'BRK-YOLK', weekdayPar: 1, weekendPar: 1, primarySupplier: 'brakes', unitPrice: 6.50, backupSupplier: 'pilgrims', backupPrice: 6.95, quickCount: false, standingLine: false },
-      { id: 'bacon_streaky', name: 'Rindless Streaky Bacon (2.27kg)', zone: 'Fridges', sku: '27850', weekdayPar: 4, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 10.66, backupSupplier: 'pilgrims', backupPrice: 13.37, quickCount: true, standingLine: false },
-      { id: 'cumberland_sausage_907', name: 'Cumberland Sausages 70g (Code 907 / 5kg)', zone: 'Fridges', sku: '907', weekdayPar: 2, weekendPar: 3, primarySupplier: 'sykes', unitPrice: 33.50, backupSupplier: 'pilgrims', backupPrice: 20.62, quickCount: true, standingLine: false },
-      { id: 'sausage_patties_9094', name: '4oz Cumberland Sausage Patties (Case)', zone: 'Fridges', sku: '9094C', weekdayPar: 2, weekendPar: 4, primarySupplier: 'sykes', unitPrice: 16.00, backupSupplier: null, backupPrice: null, quickCount: true, standingLine: false },
-      { id: 'pork_shoulder_316', name: 'Boneless Pork Butt / Shoulder (per kg)', zone: 'Fridges', sku: '316', weekdayPar: 4, weekendPar: 6, primarySupplier: 'sykes', unitPrice: 5.50, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
-      { id: 'beef_bavette_rump', name: 'Beef Bavette / Aged Rump Steak', zone: 'Fridges', sku: '145946', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 16.13, backupSupplier: 'pilgrims', backupPrice: 18.00, quickCount: false, standingLine: false },
-      { id: 'unsalted_butter', name: 'Unsalted Butter Bulk Case (20x250g)', zone: 'Fridges', sku: '74826', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 29.99, backupSupplier: 'pilgrims', backupPrice: 29.99, quickCount: true, standingLine: false },
-      { id: 'soft_spread', name: 'Soft Spread Tub (2kg)', zone: 'Fridges', sku: 'BRK-SPR', weekdayPar: 1, weekendPar: 1, primarySupplier: 'brakes', unitPrice: 4.50, backupSupplier: 'pilgrims', backupPrice: 4.20, quickCount: false, standingLine: false },
-      { id: 'grated_cheddar', name: 'Grated Mild Cheddar (1kg)', zone: 'Fridges', sku: '5030334', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 3.81, backupSupplier: 'pilgrims', backupPrice: 5.18, quickCount: true, standingLine: false },
-      { id: 'grated_mozzarella', name: 'Grated Mozzarella (1kg)', zone: 'Fridges', sku: 'BRK-MOZ', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 4.95, backupSupplier: 'pilgrims', backupPrice: 5.40, quickCount: false, standingLine: false },
-      { id: 'monterey_jack', name: 'Monterey Jack Sliced (1kg)', zone: 'Fridges', sku: 'BRK-MJK', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 6.80, backupSupplier: 'pilgrims', backupPrice: 7.20, quickCount: false, standingLine: false },
-      { id: 'halloumi_block', name: 'Halloumi Cheese (4x250g / 1kg)', zone: 'Fridges', sku: '71035', weekdayPar: 6, weekendPar: 12, primarySupplier: 'brakes', unitPrice: 10.25, backupSupplier: 'pilgrims', backupPrice: 8.00, quickCount: true, standingLine: false },
-      { id: 'feta_block', name: 'Greek Feta Cheese (1kg)', zone: 'Fridges', sku: 'BRK-FETA', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 7.40, backupSupplier: 'pilgrims', backupPrice: 7.90, quickCount: false, standingLine: false },
-      { id: 'greek_yogurt', name: 'Greek & Natural Yogurt (2kg / 5L)', zone: 'Fridges', sku: 'BRK-YOG', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 5.90, backupSupplier: 'pilgrims', backupPrice: 6.20, quickCount: false, standingLine: false },
-      { id: 'fresh_produce_box', name: 'Fresh Salad, Tomatoes, Mushrooms & Herbs Pack', zone: 'Fridges', sku: 'PROD-MIX', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 18.50, backupSupplier: 'pilgrims', backupPrice: 19.50, quickCount: true, standingLine: false },
-      { id: 'fresh_bananas', name: 'Fresh Bananas Box (1.5kg)', zone: 'Fridges', sku: '10354', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 2.34, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
-
-      // FREEZERS
-      { id: 'chicken_breasts_5kg', name: 'Chicken Breast Fillets / Strips (5kg)', zone: 'Freezers', sku: 'BRK-CHK5', weekdayPar: 3, weekendPar: 5, primarySupplier: 'brakes', unitPrice: 24.00, backupSupplier: 'pilgrims', backupPrice: 25.00, quickCount: true, standingLine: false },
-      { id: 'avocado_halves', name: 'Avocado Halves Frozen (500g / 1kg)', zone: 'Freezers', sku: '5010628', weekdayPar: 4, weekendPar: 8, primarySupplier: 'zanfish', unitPrice: 2.65, backupSupplier: 'brakes', backupPrice: 6.52, quickCount: true, standingLine: false },
-      { id: 'hash_puffs', name: 'Aviko Rosti Bites / Hash Nuggets (2.5kg)', zone: 'Freezers', sku: 'AVK-25', weekdayPar: 3, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 6.52, backupSupplier: 'pilgrims', backupPrice: 7.15, quickCount: true, standingLine: false },
-      { id: 'skin_on_fries', name: 'Coated Skin-On Fries (4x2.5kg)', zone: 'Freezers', sku: 'BRK-FRY', weekdayPar: 2, weekendPar: 4, primarySupplier: 'brakes', unitPrice: 14.90, backupSupplier: 'pilgrims', backupPrice: 15.60, quickCount: true, standingLine: false },
-      { id: 'frozen_strawberries', name: 'Frozen Strawberries (1kg)', zone: 'Freezers', sku: '33328', weekdayPar: 3, weekendPar: 5, primarySupplier: 'brakes', unitPrice: 2.88, backupSupplier: 'zanfish', backupPrice: 3.20, quickCount: false, standingLine: false },
-
-      // DRY STORE & CHEM
-      { id: 'sourdough_bloomer', name: 'Wildfarmed White Sourdough Bloomer (8x800g)', zone: 'Dry Store & Chem', sku: 'WFD-800', weekdayPar: 3, weekendPar: 5, primarySupplier: 'rogers', unitPrice: 27.76, backupSupplier: 'brakes', backupPrice: 42.38, quickCount: true, standingLine: true },
-      { id: 'baked_beans', name: 'Catering Baked Beans (3.12kg)', zone: 'Dry Store & Chem', sku: 'BRK-BEAN', weekdayPar: 3, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 4.85, backupSupplier: 'pilgrims', backupPrice: 5.10, quickCount: true, standingLine: false },
-      { id: 'plum_tomatoes', name: 'Italian Peeled Plum Tomatoes (2.5kg)', zone: 'Dry Store & Chem', sku: 'BRK-TOM', weekdayPar: 2, weekendPar: 4, primarySupplier: 'brakes', unitPrice: 3.60, backupSupplier: 'pilgrims', backupPrice: 3.90, quickCount: false, standingLine: false },
-      { id: 'plain_flour', name: 'Plain Flour Bag (16kg / 1.5kg)', zone: 'Dry Store & Chem', sku: 'BRK-FLR', weekdayPar: 6, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 9.80, backupSupplier: 'pilgrims', backupPrice: 10.40, quickCount: false, standingLine: false },
-      { id: 'sr_flour', name: 'Self-Raising Flour (1.5kg)', zone: 'Dry Store & Chem', sku: 'BRK-SRF', weekdayPar: 6, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 2.20, backupSupplier: 'pilgrims', backupPrice: 2.45, quickCount: false, standingLine: false },
-      { id: 'gf_flour', name: 'Gluten-Free Flour Blend (1kg)', zone: 'Dry Store & Chem', sku: 'BRK-GFF', weekdayPar: 3, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 2.95, backupSupplier: 'pilgrims', backupPrice: 3.30, quickCount: false, standingLine: false },
-      { id: 'pomace_oil', name: 'Blended Olive Pomace Oil (5L)', zone: 'Dry Store & Chem', sku: 'BRK-OIL', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 14.50, backupSupplier: 'pilgrims', backupPrice: 13.99, quickCount: false, standingLine: false },
-      { id: 'maple_syrup', name: 'Maple Flavoured Syrup (1L)', zone: 'Dry Store & Chem', sku: 'BRK-MAP', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 6.40, backupSupplier: 'pilgrims', backupPrice: 6.80, quickCount: false, standingLine: false },
-      { id: 'biscoff_pail', name: 'Lotus Biscoff Spread Pail (3kg)', zone: 'Dry Store & Chem', sku: 'BRK-BIS', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 16.90, backupSupplier: 'pilgrims', backupPrice: 17.50, quickCount: false, standingLine: false },
-      { id: 'chilli_jam_nacho', name: 'Chilli Jam & Nacho Cheese Sauce Pack', zone: 'Dry Store & Chem', sku: 'BRK-SAU', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 8.50, backupSupplier: 'pilgrims', backupPrice: 8.90, quickCount: false, standingLine: false },
-      { id: 'kitchen_chem_wipes', name: 'Blue Wipes, Sanitizer & Spray/Wipe (5L)', zone: 'Dry Store & Chem', sku: 'BRK-CHM', weekdayPar: 2, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 11.20, backupSupplier: 'pilgrims', backupPrice: 11.80, quickCount: false, standingLine: false },
-
-      // BARISTA & DRINKS
-      { id: 'whole_milk_standing', name: 'Fresh Whole Milk (2L Poly)', zone: 'Barista & Drinks', sku: 'MLK-2L', weekdayPar: 12, weekendPar: 18, primarySupplier: 'milkman', unitPrice: 1.65, backupSupplier: 'brakes', backupPrice: 1.85, quickCount: true, standingLine: true },
-      { id: 'moma_oat_milk', name: 'Oat Milk Barista MOMA (12x1L)', zone: 'Barista & Drinks', sku: '151969', weekdayPar: 4, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 16.52, backupSupplier: 'pilgrims', backupPrice: 18.00, quickCount: true, standingLine: false },
-      { id: 'coconut_milk_barista', name: 'Coconut Milk Barista (6x1L)', zone: 'Barista & Drinks', sku: 'BRK-COC', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 10.80, backupSupplier: 'pilgrims', backupPrice: 11.40, quickCount: false, standingLine: false },
-      { id: 'barista_syrups', name: 'SF Vanilla / Caramel Barista Syrups (1L)', zone: 'Barista & Drinks', sku: 'BRK-SYR', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 5.95, backupSupplier: 'pilgrims', backupPrice: 6.40, quickCount: false, standingLine: false }
-    ];
-
-    const SAMPLE_SPECS = [
-      // ==================== SERVICE SOPs (3-PHOTO VISUALS + ALLERGENS + MANAGER SIGN-OFF) ====================
-      {
-        id: 'sop-lula-breakfast',
-        title: 'Lula Breakfast',
-        section: 'sops',
-        category: 'Breakfast',
-        baseUnit: '1 Plated Breakfast',
-        allergens: 'Gluten (Sourdough/White, Sausages), Eggs, Dairy (Butter)',
-        probeTemp: 'Sausages & Beans Core ≥75°C',
-        targetTime: '5–8 Mins | Rational 200°C Dry Heat + Fryer 180°C',
-        shelfLife: 'Cooked to Order (Max 15m Pass Hold)',
-        stepLabels: ['1. Tray Load & Rational Oven', '2. Fryer & Toasting', '3. Final Pass Plating'],
-        photos: ['', '', ''],
-        trainedStaff: ['Sam'],
-        ingredients: [
-          { name: 'Sykes House Farm Sausages (Code 907)', amount: '2pc', unit: '' },
-          { name: 'Rindless Streaky Bacon Rashers', amount: '2pc', unit: '' },
-          { name: 'Free-Range Eggs (Cooked to Ticket Spec)', amount: '2pc', unit: '' },
-          { name: 'Vine Tomato (Halved)', amount: '1pc', unit: '' },
-          { name: 'Prepped Flat Mushrooms (Steel Pot)', amount: '100g', unit: '' },
-          { name: 'Baked Beans (Steel Pot)', amount: '100g', unit: '' },
-          { name: 'Aviko Hash Nuggets', amount: '6pc', unit: '' },
-          { name: 'Rogers Bakery Sourdough or White Slice', amount: '1pc', unit: '' },
-          { name: 'Butter Portion (For Toast)', amount: '1pc', unit: '' },
-          { name: 'Sea Salt & Cracked Black Pepper', amount: '2g', unit: '' }
-        ],
-        steps: [
-          'Tray Load & Rational Oven: Once ticket prints, place 2 sausages, 2 bacon rashers, and 1 halved tomato on a clean metal tray. Bake in Rational at 200°C (0% humidity, valve closed) for 4–6 mins (load sausages 1–2 mins ahead if bacon colours fast). Verify sausage core hits ≥75°C.',
-          'Fryer & Toast: Drop 6 hash nuggets into fryer at 180°C for 3–4 mins until golden and crisp. Toast sourdough or white slice and cut diagonally.',
-          'Eggs to Order: Fry, scramble, or poach 2 eggs immediately to match the guest ticket spec.',
-          'Pass Plating & Check: Arrange sausages, bacon, roasted tomato, crispy hash nuggets, and eggs cleanly on the main plate. Portion 100g hot mushrooms and 100g hot beans into steel pots on the plate, flank with buttered toast triangles, season lightly, and wipe rims clean.'
-        ],
-        timestamp: 1732300003000
-      },
-      {
-        id: 'sop-flatbreads',
-        title: 'House Flatbreads (Cook & Pass)',
-        section: 'sops',
-        category: 'Lunch',
-        baseUnit: '1 Flatbread Base',
-        allergens: 'Gluten (Wheat), Dairy (Garlic Butter)',
-        probeTemp: 'Golden Blistered Both Sides',
-        targetTime: '5 Mins | Pan Med/Low Cook',
-        shelfLife: 'Immediate Service',
-        stepLabels: ['1. Portion & Semolina Shape', '2. Butter Pan Cook', '3. Cut & Pass Plate'],
-        photos: ['', '', ''],
-        trainedStaff: ['Sam'],
-        ingredients: [
-          { name: 'Flatbread Dough Ball (Room Temp)', amount: '130g', unit: '' },
-          { name: 'Fine Semolina (For Dusting & Shaping)', amount: '15g', unit: '' },
-          { name: 'Butter / Garlic Herb Butter', amount: '20g', unit: '' }
-        ],
-        steps: [
-          'Portion & Shape: Use a dough scraper to lift 130g dough ball from tub without knocking out air. Place onto semolina and gently press air from the centre outward into an even 8–9 inch circle.',
-          'Pan Cook: Melt 20g butter/garlic butter in a pan over medium-low heat. Cook flatbread on both sides until puffed and golden brown.',
-          'Pass Plate: Place onto required dish plate on the pass (if dish spec requires halving, slice cleanly in half before handing over).'
-        ],
-        timestamp: 1732300002000
-      },
-      {
-        id: 'sample-sop-pass',
-        title: 'Pass Check & Zero-Sog Sandwich Assembly',
-        section: 'sops',
-        category: 'Lunch',
-        baseUnit: 'Per Order Build',
-        allergens: 'Gluten, Eggs, Mustard (Check Filling)',
-        probeTemp: 'Hot Hold >63°C / Cold <5°C',
-        targetTime: 'Under 6 Mins Ticket Time',
-        shelfLife: 'Immediate Service',
-        stepLabels: ['1. Fat Barrier Spread', '2. Bowl-Tossed Greens', '3. Clean Cut & Pass'],
-        photos: ['', '', ''],
-        trainedStaff: ['Sam'],
-        ingredients: [
-          { name: 'Lemon & Dijon Dressing (Toss Bowl)', amount: '6ml', unit: '' },
-          { name: 'House Aioli / Spiced Mayo Barrier', amount: '20g', unit: '' }
-        ],
-        steps: [
-          'Fat Barrier First: Spread 20g aioli, butter, or cheese barrier onto toasted crumb before mounting any wet fillings or leaves.',
-          'Never Dress on Bread: Toss rocket or spinach in a metal bowl with 5–7ml Lemon & Dijon emulsion—never pour dressing onto bread.',
-          'Final Pass Check: Slice cleanly, check allergen ticket flags, garnish right before pass, and wipe plate rims.'
-        ],
-        timestamp: 1732300001000
-      },
-
-      // ==================== BARISTA SOPs (ESPRESSO, ICED, MATCHA & SPECIALS) ====================
-      {
-        id: 'sop-barista-espresso-dial',
-        title: 'House Espresso Calibration & Milk Texturing',
-        section: 'barista_sops',
-        category: 'Espresso & Hot Drinks',
-        baseUnit: '1 Double Shot (36g–38g Yield)',
-        allergens: 'Dairy (Whole Milk) / Oats (MOMA Oat)',
-        probeTemp: 'Steamed Milk: 60°C–65°C Max',
-        targetTime: '27–30 Secs Extraction | 93°C Boiler',
-        shelfLife: 'Serve Immediately (<45s Shot Window)',
-        stepLabels: ['1. Dose & Tamp (18.5g)', '2. Espresso Extraction (28s)', '3. Microfoam Pour & Pass'],
-        photos: ['', '', ''],
-        trainedStaff: ['Sam'],
-        ingredients: [
-          { name: 'House Espresso Beans (Dry Dose)', amount: '18.5g', unit: '' },
-          { name: 'Liquid Espresso Yield (Double)', amount: '37g', unit: '' },
-          { name: 'Cold Whole Milk or MOMA Barista Oat (8oz Flat White)', amount: '160ml', unit: '' }
-        ],
-        steps: [
-          'Purge, Dose & Tamp: Purge group head 2s, dose 18.5g ground coffee into dry portafilter, distribute level, and tamp flat.',
-          'Extract Double Shot: Lock in immediately; target 36–38g liquid yield in 27–30 seconds with tiger-striped crema.',
-          'Steam & Pour: Texture cold milk to 60°C–65°C (silky microfoam, zero large bubbles), swirl pitcher, and pour cleanly with latte art to pass.'
-        ],
-        timestamp: 1732300000500
-      },
-      {
-        id: 'sop-barista-iced-strawberry-matcha',
-        title: 'Iced Strawberry Matcha Latte (12oz)',
-        section: 'barista_sops',
-        category: 'Matcha & Specialty',
-        baseUnit: '1x 12oz Iced Cup',
-        allergens: 'Dairy (Milk) / Oats (If Oat Selected)',
-        probeTemp: 'Whisk Water: 75°C–80°C (Never Boiling)',
-        targetTime: '90 Secs Build',
-        shelfLife: 'Make to Order',
-        stepLabels: ['1. Strawberry Puree & Ice Base', '2. Cold Milk Layer', '3. Whisked Matcha Float'],
-        photos: ['', '', ''],
-        trainedStaff: ['Sam'],
-        ingredients: [
-          { name: 'House Strawberry Fruit Mix Syrup', amount: '35ml', unit: '' },
-          { name: 'Ceremonial Matcha Powder (Sieved)', amount: '3g', unit: '' },
-          { name: 'Warm Filtered Water (75°C–80°C)', amount: '35ml', unit: '' },
-          { name: 'Cold Whole Milk or MOMA Oat Milk', amount: '180ml', unit: '' },
-          { name: 'Cubed Ice', amount: '150g', unit: '' }
-        ],
-        steps: [
-          'Cup Base: Dispense 35ml House Strawberry Fruit Mix into the bottom of a 12oz clear cold cup and pack 3/4 full with cubed ice.',
-          'Milk Layer: Pour 180ml cold milk slowly over the ice to create a clean two-tone separation.',
-          'Whisk & Float Matcha: Whisk 3g sieved matcha with 35ml warm water (75°C–80°C) in a chawan until frothy, pour gently over the top, and serve with straw.'
-        ],
-        timestamp: 1732300000400
-      },
-
-      // ==================== PREP & RECIPES (BAKEHOUSE, KITCHEN & BAR) ====================
-      {
-        id: 'nyc-master-base-a',
-        title: 'MASTER BASE A — Golden Vanilla NYC Cookie Dough (30L Mixer)',
-        section: 'recipes',
-        category: 'NYC Cookies',
-        subCategory: '0. Master Bases (30L Mixer)',
-        baseUnit: '60 Cookies (~8,745g → 3x 2,915g Tubs of 20)',
-        allergens: 'Gluten, Dairy, Eggs',
-        probeTemp: 'Dough Temp <18°C (Cold Cubed Butter)',
-        targetTime: '30L Planetary Paddle | 6 Mins Mix',
-        shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
-        ingredients: [
-          { name: 'Unsalted Butter (Cold Cubed 12°C–14°C)', amount: '1920g', unit: '' },
-          { name: 'Light Soft Brown Sugar', amount: '1440g', unit: '' },
-          { name: 'White Caster Sugar', amount: '780g', unit: '' },
-          { name: 'Whole Free-Range Eggs (Cold, ~12 pcs)', amount: '660g', unit: '' },
-          { name: 'Vanilla Bean Paste', amount: '45g', unit: '' },
-          { name: 'Plain Flour (T55 / Standard)', amount: '3300g', unit: '' },
-          { name: 'Cornflour (Tender Crumb Lock)', amount: '240g', unit: '' },
-          { name: 'Baking Powder', amount: '48g', unit: '' },
-          { name: 'Bicarbonate of Soda', amount: '24g', unit: '' },
-          { name: 'Fine Sea Salt', amount: '42g', unit: '' }
-        ],
-        steps: [
-          '30L Mixer Setup: Fit 30L planetary mixer with flat paddle attachment. Ensure butter is cold-cubed (12°C–14°C).',
-          'Cream Butter & Sugars: Mix 1920g cold cubed butter, 1440g light brown sugar, and 780g caster sugar on Speed 1 (1 min) then Speed 2 (2–3 mins) until sandy-creamy.',
-          'Emulsify Eggs & Vanilla: Scrape bowl, add 660g cold eggs and 45g vanilla bean paste in two additions on Speed 1.',
-          'Dry Incorporation: Add 3300g plain flour, 240g cornflour, 48g baking powder, 24g bicarb, and 42g salt. Mix Speed 1 for 45–60s MAX.',
-          'Divide into 3x 20-Cookie Tubs: Weigh into 3 airtight tubs of exactly 2,915g each (20 cookies per tub) and label FIFO.'
-        ],
-        timestamp: 1732200900000
-      },
-      {
-        id: 'nyc-master-base-b',
-        title: 'MASTER BASE B — Dark Cocoa NYC Cookie Dough (30L Mixer)',
-        section: 'recipes',
-        category: 'NYC Cookies',
-        subCategory: '0. Master Bases (30L Mixer)',
-        baseUnit: '60 Cookies (~8,745g → 3x 2,915g Tubs of 20)',
-        allergens: 'Gluten, Dairy, Eggs',
-        probeTemp: 'Dough Temp <18°C',
-        targetTime: '30L Planetary Paddle | 6 Mins Mix',
-        shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
-        ingredients: [
-          { name: 'Unsalted Butter (Cold Cubed 12°C–14°C)', amount: '1920g', unit: '' },
-          { name: 'Light Soft Brown Sugar', amount: '1500g', unit: '' },
-          { name: 'White Caster Sugar', amount: '720g', unit: '' },
-          { name: 'Whole Free-Range Eggs (Cold, ~12 pcs)', amount: '660g', unit: '' },
-          { name: 'Vanilla Bean Paste', amount: '45g', unit: '' },
-          { name: 'Plain Flour (T55 / Standard)', amount: '2820g', unit: '' },
-          { name: 'Dutch-Processed Dark Cocoa Powder (Sifted)', amount: '480g', unit: '' },
-          { name: 'Cornflour', amount: '240g', unit: '' },
-          { name: 'Baking Powder', amount: '48g', unit: '' },
-          { name: 'Bicarbonate of Soda', amount: '30g', unit: '' },
-          { name: 'Fine Sea Salt', amount: '45g', unit: '' }
-        ],
-        steps: [
-          'Cream cold cubed butter and sugars on Speed 1–2 for 3 mins without aerating.',
-          'Add cold eggs and vanilla bean paste on Speed 1 until smooth.',
-          'Sift dark cocoa with flour, cornflour, raising agents, and salt; mix Speed 1 for 45–60s MAX.',
-          'Divide into 3 airtight tubs of 2,915g each (20 cookies per tub) and label FIFO.'
-        ],
-        timestamp: 1732200890000
-      },
-      {
-        id: 'nyc-chanel-biscoff-loaded',
-        title: 'Biscoff Loaded NYC Cookie (20-Cookie Tub Batch)',
-        section: 'recipes',
-        category: 'NYC Cookies',
-        subCategory: 'Base A (Golden Vanilla)',
-        baseUnit: '20 Cookies (~4,380g total | ~219g each)',
-        allergens: 'Gluten, Dairy, Eggs, Soya',
-        probeTemp: 'Core: Molten Smooth Biscoff Centre',
-        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
-        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
-        ingredients: [
-          { name: 'Master Base A — Golden Vanilla Dough (1 Tub)', amount: '2915g', unit: '' },
-          { name: 'Lotus Biscoff Smooth Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
-          { name: 'Lotus Biscoff Biscuits (Crushed in Dough)', amount: '300g', unit: '' },
-          { name: 'White Chocolate Chips', amount: '450g', unit: '' },
-          { name: 'Whole Lotus Biscoff Biscuits (Halved — Top Crown)', amount: '20pc', unit: '' }
-        ],
-        steps: [
-          'Freeze Biscoff Cores: Scoop 20 x 25g dollops of Lotus Biscoff smooth spread onto parchment and freeze solid 2+ hours.',
-          'Mix Dough: Fold 300g crushed Lotus biscuits and 450g white chocolate chips into 2,915g Master Base A on Speed 1 for 10–15s.',
-          'Stuff & Chill: Scale 20 x ~183g dough portions, wrap tightly around 1 frozen 25g Biscoff core, and chill/freeze 1–2 hours.',
-          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; immediately press half a Lotus Biscoff biscuit into each warm top.'
-        ],
-        timestamp: 1732200880000
-      },
-      {
-        id: 'cookie-pie-master-base',
-        title: 'MASTER COOKIE PIE BASE DOUGH (1x Pan / Scale 4x for 30L Mixer)',
-        section: 'recipes',
-        category: 'Cookie Pies',
-        subCategory: '0. Master Cookie Pie Base',
-        baseUnit: '1x MasterClass Pan 35x24x5cm (~2.50kg / 12 Slices)',
-        allergens: 'Gluten, Dairy, Eggs',
-        probeTemp: 'Overnight Chill Mandatory Before Slicing',
-        targetTime: 'Rational SCC: 160°C Dry Heat | 0% Hum | Low Fan | 30–33 Mins',
-        shelfLife: '4 Days Ambient / 7 Days Chilled (FIFO)',
-        ingredients: [
-          { name: 'Unsalted Butter (Softened 18°C–20°C)', amount: '450g', unit: '' },
-          { name: 'Light Brown Sugar (Sieved)', amount: '350g', unit: '' },
-          { name: 'Caster Sugar', amount: '200g', unit: '' },
-          { name: 'Whole Eggs (Whisked, ~4 Large)', amount: '200g', unit: '' },
-          { name: 'Vanilla Bean Paste', amount: '15g', unit: '' },
-          { name: 'Plain Flour', amount: '875g', unit: '' },
-          { name: 'Cornflour', amount: '40g', unit: '' },
-          { name: 'Bicarbonate of Soda', amount: '10g', unit: '' },
-          { name: 'Fine Sea Salt', amount: '8g', unit: '' },
-          { name: 'Micro Chocolate Chips (Chilled)', amount: '400g', unit: '' }
-        ],
-        steps: [
-          'Cream softened butter, brown sugar, and caster sugar for 5 mins until pale; add eggs and vanilla.',
-          'Mix dry ingredients on low until 90% combined, fold in chilled micro choc chips for 10s.',
-          'Press 1,250g dough into lined 35x24x5cm MasterClass pan (3cm up walls), chill 20m, fill with 600g spread + 300g inclusions, top with 1,250g rolled lid, crimp edges, and bake at 160°C Dry Heat for 30–33 mins.'
-        ],
-        timestamp: 1732200860000
-      },
-      {
-        id: 'sample-brownies',
-        title: 'Fudgy Counter Brownies (Master Bowl)',
-        section: 'recipes',
-        category: 'Bakes',
-        subCategory: 'Brownies',
-        baseUnit: '17–18 Tins (900g/tin)',
-        allergens: 'Gluten, Dairy, Eggs',
-        probeTemp: 'Slight centre wobble at 24m',
-        targetTime: 'Rational 165°C Dry Heat | 0% Hum | 23–25m',
-        shelfLife: '7 Days Counter Rotation',
-        ingredients: [
-          { name: 'Dark Chocolate Buttons (50-70%)', amount: '3000g', unit: '' },
-          { name: 'Unsalted Butter', amount: '3000g', unit: '' },
-          { name: 'Brown Soft Sugar', amount: '4125g', unit: '' },
-          { name: 'Large Free-Range Eggs', amount: '60pc', unit: '' },
-          { name: 'Plain Flour (Sieved)', amount: '1500g', unit: '' },
-          { name: 'Premium Cocoa Powder', amount: '750g', unit: '' }
-        ],
-        steps: [
-          'Melt chocolate and butter gently over Bain-Marie or Rational 65°C steam; cool slightly.',
-          'Whip eggs and brown sugar on high speed 4–5 mins to ribbon stage, then fold in warm chocolate mix on low.',
-          'Sift flour and cocoa powder; mix on low for 30 seconds max.',
-          'Scale 900g per lined MasterClass tin, bake at 165°C (0% moisture) 23–25 mins, chill thoroughly, slice with hot dry knife.'
-        ],
-        timestamp: 1732100001000
-      },
-      {
-        id: 'sample-fried-chicken',
-        title: 'LULA Fried Chicken (GF Panko)',
-        section: 'recipes',
-        category: 'Main Recipes',
-        baseUnit: '5kg Chicken Batch',
-        allergens: 'Mustard, Milk (Buttermilk)',
-        probeTemp: 'Steam Core 65°C → Fry 175–180°C (≥75°C Core)',
-        targetTime: 'Combi 100°C (65°C) | Fry 175–180°C 90–120s',
-        shelfLife: '12–24h Cure | 3d Chilled | 14d Frozen',
-        ingredients: [
-          { name: 'Chicken Strips (Cleaned)', amount: '5000g', unit: '' },
-          { name: 'Buttermilk (Marinade)', amount: '909g', unit: '' },
-          { name: 'Dijon Mustard', amount: '200g', unit: '' },
-          { name: 'Fine Sea Salt', amount: '40g', unit: '' },
-          { name: 'Onion Powder', amount: '40g', unit: '' },
-          { name: 'Garlic Powder', amount: '40g', unit: '' },
-          { name: 'Five-Spice Powder', amount: '24g', unit: '' },
-          { name: 'Caster Sugar', amount: '16g', unit: '' },
-          { name: 'MSG', amount: '16g', unit: '' },
-          { name: 'Buttermilk (Slurry Binder)', amount: '500ml', unit: '' },
-          { name: 'Cornflour (Slurry Thickener)', amount: '100g', unit: '' },
-          { name: 'GF Panko Breadcrumbs (Seasoned)', amount: '750g', unit: '' }
-        ],
-        steps: [
-          'Cure 5kg chicken strips in spiced buttermilk-Dijon marinade for 12–24h below 5°C.',
-          'Steam-par in solid 1/1 GN pans in Rational (100°C Steam, Fan 4) to 65°C core, then rapid-chill <5°C.',
-          'To service: dip in 500ml buttermilk + 100g cornflour slurry, press into seasoned GF panko, and flash-fry in dedicated GF fryer at 175–180°C for 90–120s until ≥75°C core.'
-        ],
-        timestamp: 1732100040000
-      },
-      {
-        id: 'sample-shakshuka',
-        title: 'Shakshuka Base (Zero-Hob Rational Method)',
-        section: 'recipes',
-        category: 'Main Recipes',
-        baseUnit: '20 Portions (5kg / 1x GN)',
-        allergens: 'None in Base (Eggs added to order)',
-        probeTemp: 'Hold >63°C / Chill <5°C in 90m',
-        targetTime: 'Rational Combi 160°C 25m → Hot Air 175°C 25m',
-        shelfLife: '4 Days Fridges / 3 Mos Freezers',
-        ingredients: [
-          { name: 'Olive Oil', amount: '120ml', unit: '' },
-          { name: 'Brown Onions (Pulsed 5-8mm)', amount: '800g', unit: '' },
-          { name: 'Fresh Garlic Cloves (Minced)', amount: '60g', unit: '' },
-          { name: 'Smokey Harissa Paste', amount: '160g', unit: '' },
-          { name: 'Tomato Paste (Double Conc.)', amount: '120g', unit: '' },
-          { name: 'Canned Chopped Tomatoes', amount: '3200g', unit: '' },
-          { name: 'Roasted Red Peppers (Drained)', amount: '1250g', unit: '' },
-          { name: 'Ground Cumin', amount: '25g', unit: '' },
-          { name: 'Ground Smoked Paprika', amount: '25g', unit: '' },
-          { name: 'Fine Sea Salt', amount: '27.5g', unit: '' }
-        ],
-        steps: [
-          'Combine oil, pulsed onions, minced garlic, harissa, tomato paste, spices, chopped tomatoes, and peppers in 100mm 1/1 GN pan.',
-          'Run Rational Combi 160°C | 25% Steam | Fan 3 for 25 mins, stir edge-to-center, then Hot Air 175°C | 0% Steam for 25–30 mins.',
-          'Service: Bake eggs at 200°C (10–15% steam) for 3.5–4 mins. Rapid-chill reserve <5°C within 90 mins.'
-        ],
-        timestamp: 1732100004000
-      },
-      {
-        id: 'sample-granola',
-        title: 'House Tonka & Maple Granola',
-        section: 'recipes',
-        category: 'Main Recipes',
-        baseUnit: 'Approx. 1.47kg Batch',
-        allergens: 'Gluten (Oats), Tree Nuts (Almonds, Mixed Nuts)',
-        probeTemp: 'Even Golden Crisp',
-        targetTime: 'Rational SCC 140°C Dry Heat | 15m + 10–12m',
-        shelfLife: '14 Days Ambient (FIFO)',
-        ingredients: [
-          { name: 'Rolled Oats', amount: '600g', unit: '' },
-          { name: 'Maple Flavored Syrup', amount: '300g', unit: '' },
-          { name: 'Vegetable Oil', amount: '20ml', unit: '' },
-          { name: 'Fine Sea Salt', amount: '7g', unit: '' },
-          { name: 'Grated Tonka Bean', amount: '1pc', unit: '' },
-          { name: 'Flaked Almonds (Mid-Bake)', amount: '200g', unit: '' },
-          { name: 'Mixed Nuts Chopped (Mid-Bake)', amount: '100g', unit: '' },
-          { name: 'Dried Fruit & Papaya (Cold Post-Bake)', amount: '250g', unit: '' }
-        ],
-        steps: [
-          'Whisk maple syrup, oil, salt, and microplaned tonka bean; coat 600g rolled oats thoroughly.',
-          'Roast on 1/1 GN tray at 140°C Dry Heat (Fan 2) for 15 mins; scatter almonds and mixed nuts and roast 10–12 mins more.',
-          'Cool completely to room temp, fold in dried fruit & papaya, and store airtight ambient for 14 days.'
-        ],
-        timestamp: 1732100005000
-      },
-      {
-        id: 'sample-house-aioli',
-        title: 'House Garlic Aioli (1.0L)',
-        section: 'recipes',
-        category: 'Sauces & Dressings',
-        baseUnit: '1.0 Litre Batch',
-        allergens: 'Eggs, Mustard (Mayo)',
-        probeTemp: 'Cold Holding <4°C',
-        targetTime: 'Microplane + 3m Enzyme Hold + Stick Blend',
-        shelfLife: '7 Days Max Chilled (<4°C)',
-        ingredients: [
-          { name: 'Commercial Heavy-Duty Mayo', amount: '900g', unit: '' },
-          { name: 'Fresh Garlic Cloves (Microplaned)', amount: '35g', unit: '' },
-          { name: 'Fresh Lemon Juice (Strained)', amount: '25g', unit: '' },
-          { name: 'Extra Virgin Olive Oil', amount: '20g', unit: '' },
-          { name: 'Fine Sea Salt', amount: '6g', unit: '' },
-          { name: 'Fine Ground White Pepper', amount: '2g', unit: '' }
-        ],
-        steps: [
-          'Microplane garlic into lemon juice, salt, and white pepper; rest 3 full minutes.',
-          'Add heavy-duty mayo and EVOO, stick-blend 30s until ivory-white, and bottle <4°C (FIFO).'
-        ],
-        timestamp: 1732100008000
-      },
-      {
-        id: 'sample-brownie-batter-syrup',
-        title: 'Brownie Batter Iced Latte & Syrup Base',
-        section: 'recipes',
-        category: 'House Syrups & Cold Foams',
-        baseUnit: '~480ml (~15 Servings @ 30ml)',
-        allergens: 'Gluten, Dairy, Eggs',
-        probeTemp: 'Simmer 85°C Flour Cook-Out',
-        targetTime: 'Induction Simmer 85°C (60–90s) | <25s Drink Build',
-        shelfLife: '5 Days Max Chilled (<=4°C FIFO)',
-        ingredients: [
-          { name: 'House Brownie Batter (Unbaked)', amount: '300g', unit: '' },
-          { name: 'Whole Milk (Primary Hydration)', amount: '150ml', unit: '' },
-          { name: 'Warm Milk or Water (Slack Liquid)', amount: '35ml', unit: '' },
-          { name: 'Pure Vanilla Extract', amount: '6ml', unit: '' },
-          { name: 'Fine Flaky Sea Salt', amount: '1g', unit: '' }
-        ],
-        steps: [
-          'Whisk 300g brownie batter and 150ml milk off-heat until smooth; simmer gently at ~85°C for 60–90s to cook out flour.',
-          'Off heat whisk in vanilla, flaky salt, and warm slack liquid; chill <=4°C in FIFO squeeze bottle.',
-          'Service (12oz iced): ribbon cup walls, 30ml syrup, double espresso swirl 3s, ice, and ~180ml cold milk.'
-        ],
-        timestamp: 1732100029000
-      }
-    ];
-
-    const SAMPLE_HACCP = [
-      { id: 'hc-1', label: 'Fridges & Freezers Temp Check (<5°C Fridges / -18°C Freezers)', done: false },
-      { id: 'hc-2', label: 'Blast Chill / Rapid Cool Log (<5°C within 90 mins)', done: false },
-      { id: 'hc-3', label: 'FIFO Date-Dot & Allergen Labelling Check', done: false },
-      { id: 'hc-4', label: 'Rational Combi & Line Sanitizer / Chem Check', done: false }
-    ];
-
-    function createDefaultStockState() {
-      const counts = {};
-      const countedFlags = {};
-      DEFAULT_STOCK_ITEMS.forEach((item) => {
-        counts[item.id] = 0;
-        countedFlags[item.id] = false;
-      });
-      return {
-        bigWalkDay: 'Monday',
-        countMode: 'quick',
-        deliveryWindow: 'next_mon',
-        activeZone: 'ALL',
-        suppliers: structuredClone(DEFAULT_SUPPLIERS),
-        items: structuredClone(DEFAULT_STOCK_ITEMS),
-        counts,
-        countedFlags,
-        rebalancedMoves: {},
-        rebalanceReport: null
-      };
-    }
-
-    function loadStockState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.stockState);
-        if (!raw) return createDefaultStockState();
-        const parsed = JSON.parse(raw);
-        const def = createDefaultStockState();
-        const mergedSuppliers = { ...def.suppliers, ...(parsed.suppliers || {}) };
-        const mergedItems = Array.isArray(parsed.items) && parsed.items.length ? parsed.items : def.items;
-        const mergedCounts = { ...def.counts };
-        const mergedFlags = { ...def.countedFlags };
-        mergedItems.forEach((it) => {
-          mergedCounts[it.id] = typeof (parsed.counts && parsed.counts[it.id]) === 'number'
-            ? Math.max(0, parsed.counts[it.id])
-            : 0;
-          mergedFlags[it.id] = Boolean(parsed.countedFlags && parsed.countedFlags[it.id]);
-        });
-        return {
-          ...def,
-          ...parsed,
-          suppliers: mergedSuppliers,
-          items: mergedItems,
-          counts: mergedCounts,
-          countedFlags: mergedFlags,
-          rebalancedMoves: parsed.rebalancedMoves || {},
-          rebalanceReport: parsed.rebalanceReport || null
-        };
-      } catch (err) {
-        return createDefaultStockState();
-      }
-    }
-
     function loadFromStorage(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -1408,6 +741,723 @@
       }
     }
 
+    const STORAGE_KEYS = {
+      specs: 'lula_hub_specs_v9',
+      stockState: 'lula_hub_stock_state_v2',
+      haccp: 'lula_hub_haccp_v1',
+      pin: 'lula_hub_pin_v1',
+      kitchenRoster: 'lula_hub_kitchen_roster_v1',
+      baristaRoster: 'lula_hub_barista_roster_v1'
+    };
+
+    const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const STORAGE_ZONES = ['Fridges', 'Freezers', 'Dry Store & Chem', 'Barista & Drinks'];
+    const DEFAULT_KITCHEN_ROSTER = ['Craig', 'Jen', 'Sam'];
+    const DEFAULT_BARISTA_ROSTER = ['Head Barista', 'Sam'];
+    let kitchenRoster = loadFromStorage(STORAGE_KEYS.kitchenRoster, DEFAULT_KITCHEN_ROSTER);
+    let baristaRoster = loadFromStorage(STORAGE_KEYS.baristaRoster, DEFAULT_BARISTA_ROSTER);
+
+    const DEFAULT_CATEGORIES = {
+      recipes: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs', 'Bakes', 'Loaf Cakes', 'NYC Cookies', 'Cookie Pies', 'House Syrups & Cold Foams'],
+      sops: ['Breakfast', 'Brunch', 'Lunch', 'Sides & Garnishes', 'Kitchen Specials'],
+      barista_sops: ['Espresso & Hot Drinks', 'Iced & Cold Brew', 'Matcha & Specialty', 'Barista Specials']
+    };
+
+    const SOP_DEPARTMENTS = [
+      {
+        id: 'kitchen',
+        sectionKey: 'sops',
+        label: 'Kitchen SOPs',
+        badge: 'Hot Line • Breakfast • Lunch',
+        icon: 'ph-fork-knife',
+        desc: 'Plated breakfast, brunch, lunch builds & pass plating standards.',
+        categories: ['Breakfast', 'Brunch', 'Lunch', 'Sides & Garnishes', 'Kitchen Specials']
+      },
+      {
+        id: 'barista',
+        sectionKey: 'barista_sops',
+        label: 'Barista SOPs',
+        badge: 'Espresso • Iced • Matcha',
+        icon: 'ph-coffee',
+        desc: 'Dial-in specs, iced drinks, matcha builds & seasonal bar specials.',
+        categories: ['Espresso & Hot Drinks', 'Iced & Cold Brew', 'Matcha & Specialty', 'Barista Specials']
+      }
+    ];
+
+    const RECIPE_DEPARTMENTS = [
+      {
+        id: 'kitchen',
+        label: 'LULA Kitchen',
+        badge: 'Hot Line • Prep • Doughs',
+        icon: 'ph-cooking-pot',
+        desc: 'Main Recipes, Sauces & Dressings, Bread & Doughs.',
+        categories: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs']
+      },
+      {
+        id: 'bakehouse',
+        label: 'LULA Bakehouse',
+        badge: '30L Mixer • Bakes • Cookies',
+        icon: 'ph-cookie',
+        desc: 'Bakes, Loaf Cakes, NYC Cookies (Bases A–D + Fillings), and Cookie Pies.',
+        categories: ['Bakes', 'Loaf Cakes', 'NYC Cookies', 'Cookie Pies']
+      },
+      {
+        id: 'bar',
+        label: 'LULA Bar Prep',
+        badge: 'Syrups • Concentrates • Foams',
+        icon: 'ph-drop',
+        desc: 'Batch house syrups, fruit mixes, lemonade concentrates & cold foams.',
+        categories: ['House Syrups & Cold Foams']
+      }
+    ];
+
+    function getDepartmentForCategory(catName) {
+      const lower = (catName || '').trim().toLowerCase();
+      if (!lower) return 'kitchen';
+      for (const dept of RECIPE_DEPARTMENTS) {
+        if (dept.categories.some(c => c.toLowerCase() === lower)) return dept.id;
+      }
+      if (lower.includes('bake') || lower.includes('cookie') || lower.includes('brownie') || lower.includes('cake') || lower.includes('loaf') || lower.includes('pie')) return 'bakehouse';
+      if (lower.includes('bar') || lower.includes('syrup') || lower.includes('espresso') || lower.includes('matcha') || lower.includes('cocktail')) return 'bar';
+      return 'kitchen';
+    }
+
+    function isSopSpec(spec) {
+      return spec && (spec.section === 'sops' || spec.section === 'barista_sops' || spec.section === 'barista');
+    }
+
+    function getRosterForSpec(spec) {
+      if (spec && (spec.section === 'barista_sops' || spec.section === 'barista')) {
+        return baristaRoster;
+      }
+      return kitchenRoster;
+    }
+
+    const DEFAULT_SUPPLIERS = {
+      brakes: { id: 'brakes', name: 'Brakes', shortLabel: 'Brakes', days: ['Monday', 'Wednesday', 'Friday'], daysText: 'Mon / Wed / Fri', minOrder: 150.00, isStanding: false, standingEnabled: false, notes: 'Core dry, chilled & frozen' },
+      pilgrims: { id: 'pilgrims', name: "Pilgrim's", shortLabel: "Pilgrim's", days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], daysText: 'Mon – Fri', minOrder: 200.00, isStanding: false, standingEnabled: false, notes: 'Secondary wholesale & top-ups' },
+      zanfish: { id: 'zanfish', name: 'Zanfish', shortLabel: 'Zanfish', days: ['Monday', 'Wednesday', 'Friday'], daysText: 'Mon / Wed / Fri', minOrder: 0.00, isStanding: false, standingEnabled: false, notes: 'Fish, seafood & frozen avocado' },
+      sykes: { id: 'sykes', name: 'Sykes House Farm', shortLabel: 'Sykes Farm', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], daysText: 'Mon – Sat', minOrder: 0.00, isStanding: false, standingEnabled: false, notes: 'Local butchery (Code 907 sausages)' },
+      rogers: { id: 'rogers', name: 'Rogers Bakery', shortLabel: 'Rogers Bakery', days: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], daysText: 'Tue – Sat', minOrder: 0.00, isStanding: true, standingEnabled: true, notes: 'Standing bread run Tue–Sat' },
+      milkman: { id: 'milkman', name: 'Milkman', shortLabel: 'Milkman', days: ['Monday', 'Wednesday', 'Friday'], daysText: 'Mon / Wed / Fri', minOrder: 0.00, isStanding: true, standingEnabled: true, notes: 'Standing dairy run Mon/Wed/Fri' }
+    };
+
+    const DEFAULT_STOCK_ITEMS = [
+      { id: 'eggs_180', name: 'Free Range Eggs (15 doz / 180)', zone: 'Fridges', sku: '5029219', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 32.81, backupSupplier: 'pilgrims', backupPrice: 36.98, quickCount: true, standingLine: false },
+      { id: 'liquid_egg_yolk', name: 'Liquid Egg Yolk Free Range (1kg)', zone: 'Fridges', sku: 'BRK-YOLK', weekdayPar: 1, weekendPar: 1, primarySupplier: 'brakes', unitPrice: 6.45, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'bacon_streaky', name: 'Rindless Streaky Bacon (2.27kg)', zone: 'Fridges', sku: '27850', weekdayPar: 4, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 10.66, backupSupplier: 'pilgrims', backupPrice: 13.37, quickCount: true, standingLine: false },
+      { id: 'cumberland_907', name: 'Cumberland Sausages 70g (Code 907 / 5kg)', zone: 'Fridges', sku: '907', weekdayPar: 2, weekendPar: 3, primarySupplier: 'sykes', unitPrice: 33.50, backupSupplier: 'pilgrims', backupPrice: 20.62, quickCount: true, standingLine: false },
+      { id: 'cumberland_patties', name: '4oz Cumberland Sausage Patties (Code 9094C)', zone: 'Fridges', sku: '9094C', weekdayPar: 10, weekendPar: 20, primarySupplier: 'sykes', unitPrice: 0.80, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'beef_bavette', name: 'Beef Bavette / Aged Rump 8oz', zone: 'Fridges', sku: '145946', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 16.13, backupSupplier: 'pilgrims', backupPrice: 44.28, quickCount: false, standingLine: false },
+      { id: 'unsalted_butter', name: 'Unsalted Butter Case (20x250g)', zone: 'Fridges', sku: '74826', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 29.99, backupSupplier: 'pilgrims', backupPrice: 29.99, quickCount: true, standingLine: false },
+      { id: 'soft_spread', name: 'Soft Spread / Vegan Butter (2kg Tub)', zone: 'Fridges', sku: 'BRK-SPR', weekdayPar: 1, weekendPar: 1, primarySupplier: 'brakes', unitPrice: 4.50, backupSupplier: 'pilgrims', backupPrice: 4.20, quickCount: false, standingLine: false },
+      { id: 'grated_cheddar', name: 'Sysco Grated Mild Cheddar (1kg)', zone: 'Fridges', sku: '5030334', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 3.81, backupSupplier: 'pilgrims', backupPrice: 5.18, quickCount: true, standingLine: false },
+      { id: 'grated_mozz', name: 'Grated Mozzarella (1kg)', zone: 'Fridges', sku: 'BRK-MOZ', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 4.95, backupSupplier: 'pilgrims', backupPrice: 5.40, quickCount: false, standingLine: false },
+      { id: 'monterey_jack', name: 'Monterey Jack Sliced (1kg)', zone: 'Fridges', sku: 'BRK-MJK', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 6.80, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'halloumi_block', name: 'Halloumi Cheese (1kg / 4x250g)', zone: 'Fridges', sku: '71035', weekdayPar: 6, weekendPar: 12, primarySupplier: 'brakes', unitPrice: 10.25, backupSupplier: 'pilgrims', backupPrice: 8.00, quickCount: true, standingLine: false },
+      { id: 'feta_grana', name: 'Feta / Grana Padano (1kg)', zone: 'Fridges', sku: 'BRK-FET', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 6.50, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'greek_yogurt', name: 'Natural & Greek Thick Yogurt (2kg)', zone: 'Fridges', sku: 'BRK-YOG', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 4.20, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'fresh_produce_salad', name: 'Cos Lettuce / Rocket / Salad Mix (500g)', zone: 'Fridges', sku: 'BRK-SAL', weekdayPar: 3, weekendPar: 5, primarySupplier: 'brakes', unitPrice: 2.95, backupSupplier: 'pilgrims', backupPrice: 3.20, quickCount: true, standingLine: false },
+      { id: 'tomatoes_mushrooms', name: 'Vine Tomatoes & Button Mushrooms', zone: 'Fridges', sku: 'BRK-TOM', weekdayPar: 3, weekendPar: 5, primarySupplier: 'brakes', unitPrice: 4.10, backupSupplier: 'pilgrims', backupPrice: 4.50, quickCount: true, standingLine: false },
+      { id: 'fresh_bananas', name: 'Fresh Bananas (1.5kg)', zone: 'Fridges', sku: '10354', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 2.34, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'chicken_strips_5kg', name: 'Chicken Breast Fillets / Strips (5kg)', zone: 'Freezers', sku: 'BRK-CHK5', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 24.00, backupSupplier: 'pilgrims', backupPrice: 25.00, quickCount: true, standingLine: false },
+      { id: 'hash_puffs', name: 'Aviko Rosti Bites / Hash Nuggets (2.5kg)', zone: 'Freezers', sku: 'AVK-25', weekdayPar: 3, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 6.52, backupSupplier: 'pilgrims', backupPrice: 7.15, quickCount: true, standingLine: false },
+      { id: 'skin_on_fries', name: 'Coated Skin-On Fries (4x2.5kg)', zone: 'Freezers', sku: 'BRK-FRI', weekdayPar: 2, weekendPar: 4, primarySupplier: 'brakes', unitPrice: 15.80, backupSupplier: 'pilgrims', backupPrice: 16.90, quickCount: true, standingLine: false },
+      { id: 'avocado_halves', name: 'Frozen Avocado Halves (500g / 1kg)', zone: 'Freezers', sku: '5010628', weekdayPar: 3, weekendPar: 5, primarySupplier: 'zanfish', unitPrice: 5.30, backupSupplier: 'brakes', backupPrice: 6.52, quickCount: true, standingLine: false },
+      { id: 'frozen_berries', name: 'Frozen Strawberries & Forest Fruits (1kg)', zone: 'Freezers', sku: '33328', weekdayPar: 3, weekendPar: 5, primarySupplier: 'brakes', unitPrice: 2.88, backupSupplier: 'zanfish', backupPrice: 3.20, quickCount: false, standingLine: false },
+      { id: 'vanilla_ice_cream', name: 'Vanilla Flavour Ice Cream (4L)', zone: 'Freezers', sku: 'BRK-ICE', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 7.90, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'sourdough_bloomer', name: 'Wildfarmed White Sourdough Bloomer (8x800g)', zone: 'Dry Store & Chem', sku: 'WFD-800', weekdayPar: 2, weekendPar: 4, primarySupplier: 'brakes', unitPrice: 42.38, backupSupplier: 'rogers', backupPrice: 27.76, quickCount: true, standingLine: true },
+      { id: 'baked_beans', name: 'Baked Beans Catering Tin (3.12kg)', zone: 'Dry Store & Chem', sku: 'BRK-BEN', weekdayPar: 3, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 4.65, backupSupplier: 'pilgrims', backupPrice: 5.10, quickCount: true, standingLine: false },
+      { id: 'plum_tomatoes', name: 'Italian Peeled Plum Tomatoes (2.5kg)', zone: 'Dry Store & Chem', sku: 'BRK-PLM', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 3.40, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'plain_flour', name: 'Plain Flour (16kg / Bulk)', zone: 'Dry Store & Chem', sku: 'BRK-PLN', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 11.50, backupSupplier: 'pilgrims', backupPrice: 12.40, quickCount: false, standingLine: false },
+      { id: 'self_raising_flour', name: 'Self-Raising Flour (16kg / Bulk)', zone: 'Dry Store & Chem', sku: 'BRK-SRF', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 12.10, backupSupplier: 'pilgrims', backupPrice: 12.90, quickCount: false, standingLine: false },
+      { id: 'gf_flour', name: 'Doves Farm Gluten-Free Flour (1kg)', zone: 'Dry Store & Chem', sku: 'BRK-GFF', weekdayPar: 3, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 2.35, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'maple_syrup', name: 'Maple-Flavoured Syrup (1L / 2L)', zone: 'Dry Store & Chem', sku: 'BRK-MAP', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 6.20, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'biscoff_spread', name: 'Lotus Biscoff Smooth Spread (3kg Pail)', zone: 'Dry Store & Chem', sku: 'BRK-BIS', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 16.95, backupSupplier: 'pilgrims', backupPrice: 18.20, quickCount: false, standingLine: false },
+      { id: 'pomace_oil', name: 'Blended Olive Pomace Oil (5L)', zone: 'Dry Store & Chem', sku: 'BRK-OIL', weekdayPar: 1, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 14.50, backupSupplier: 'pilgrims', backupPrice: 13.99, quickCount: false, standingLine: false },
+      { id: 'blue_roll_chem', name: 'Blue Kitchen Wipes / Spray & Wipe (5L)', zone: 'Dry Store & Chem', sku: 'BRK-CHM', weekdayPar: 2, weekendPar: 2, primarySupplier: 'brakes', unitPrice: 8.40, backupSupplier: 'pilgrims', backupPrice: 9.10, quickCount: false, standingLine: false },
+      { id: 'moma_oat_milk', name: 'Oat Milk Barista MOMA (12x1L)', zone: 'Barista & Drinks', sku: '151969', weekdayPar: 4, weekendPar: 6, primarySupplier: 'brakes', unitPrice: 16.52, backupSupplier: 'pilgrims', backupPrice: 18.00, quickCount: true, standingLine: false },
+      { id: 'coconut_milk', name: 'Barista Coconut / Soya Milk (6x1L)', zone: 'Barista & Drinks', sku: 'BRK-COC', weekdayPar: 2, weekendPar: 3, primarySupplier: 'brakes', unitPrice: 9.60, backupSupplier: null, backupPrice: null, quickCount: false, standingLine: false },
+      { id: 'whole_milk_standing', name: 'Fresh Whole Barista Milk (2L Poly)', zone: 'Barista & Drinks', sku: 'MLK-2L', weekdayPar: 12, weekendPar: 18, primarySupplier: 'milkman', unitPrice: 1.65, backupSupplier: 'brakes', backupPrice: 1.85, quickCount: true, standingLine: true }
+    ];
+
+    const SAMPLE_SPECS = [
+      // ==================== KITCHEN SERVICE SOPs ====================
+      {
+        id: 'sop-lula-breakfast',
+        title: 'Lula Breakfast',
+        section: 'sops',
+        category: 'Breakfast',
+        allergens: 'Gluten (Sourdough/White), Eggs, Dairy (Butter)',
+        baseUnit: '1 Plated Breakfast (plus 2x 100g steel pots)',
+        probeTemp: 'Core: ≥75°C Sausages & Beans',
+        targetTime: '5–8 Mins | Rational 200°C Dry Heat',
+        shelfLife: 'Cooked to Order (Max 10m pass hold)',
+        photos: ['', '', ''],
+        stepLabels: ['1. Tray Prep & Oven', '2. Fryer & Toasting', '3. Plating & Pass'],
+        trainedStaff: ['Craig', 'Sam'],
+        ingredients: [
+          { name: 'Sykes House Farm Sausages (Code 907)', amount: '2pc', unit: '' },
+          { name: 'Rindless Streaky Bacon Rashers', amount: '2pc', unit: '' },
+          { name: 'Free-Range Eggs (Cooked to spec)', amount: '2pc', unit: '' },
+          { name: 'Vine Tomato (Halved)', amount: '1pc', unit: '' },
+          { name: 'Prepped Flat Mushrooms', amount: '100g', unit: '' },
+          { name: 'Baked Beans', amount: '100g', unit: '' },
+          { name: 'Aviko Hash Nuggets', amount: '6pc', unit: '' },
+          { name: 'Rogers Bakery Sourdough or White Slice', amount: '1pc', unit: '' },
+          { name: 'Butter Portion (For toast)', amount: '1pc', unit: '' },
+          { name: 'Sea Salt & Ground Black Pepper', amount: '2g', unit: '' }
+        ],
+        steps: [
+          'Tray Load & Rational Oven: Once ticket prints, place 2 sausages, 2 bacon rashers, and 1 halved tomato on a clean tray. Bake in Rational at 200°C (0% humidity, valve closed) for 4–6 mins until core hits ≥75°C (load sausages 1–2m early if bacon colours fast).',
+          'Fryer & Toast: Drop 6 hash nuggets at 180°C for 3–4 mins until golden and crisp. Toast sourdough or white slice and cut diagonally.',
+          'Eggs to Order: Fry, scramble, or poach 2 eggs immediately to match the guest ticket spec.',
+          'Pass Plating & Presentation: Arrange sausages, bacon, halved tomato, hash nuggets, and eggs on the grill side of the plate. Portion hot mushrooms into 1 steel pot and hot beans into the 2nd steel pot, flank with buttered toast triangles, season lightly, and wipe rims clean.'
+        ],
+        timestamp: 1732300003000
+      },
+      {
+        id: 'sop-flatbreads',
+        title: 'House Flatbreads (Service Cook & Pass)',
+        section: 'sops',
+        category: 'Lunch',
+        allergens: 'Gluten (Wheat), Dairy (Butter)',
+        baseUnit: '1x 130g Flatbread',
+        probeTemp: 'Golden Brown Both Sides',
+        targetTime: '5 Mins | Pan Med/Low Heat',
+        shelfLife: 'Cooked to Order',
+        photos: ['', '', ''],
+        stepLabels: ['1. Portion & Shape', '2. Pan Cook', '3. Plated Base'],
+        trainedStaff: ['Craig', 'Sam'],
+        ingredients: [
+          { name: 'Flatbread Dough Ball (Room temp)', amount: '1pc', unit: '' },
+          { name: 'Semolina (For dusting & shaping)', amount: '15g', unit: '' },
+          { name: 'Butter / Garlic Butter (Pan & finish)', amount: '15g', unit: '' }
+        ],
+        steps: [
+          'Shape Gently: Use a dough scraper to lift dough ball from container without knocking out air. Place onto semolina and gently press air from the centre outward into an even 8–9 inch circle.',
+          'Pan Cook: Melt butter in pan over medium/low heat. Cook flatbread on both sides until puffed and golden brown.',
+          'Pass Finish: Place flatbread on required service plate on the pass (slice in half first if required by dish spec).'
+        ],
+        timestamp: 1732300002000
+      },
+      {
+        id: 'sop-zero-sog-sandwich',
+        title: 'Pass Check & Zero-Sog Sandwich Assembly',
+        section: 'sops',
+        category: 'Lunch',
+        allergens: 'Gluten, Eggs, Mustard, Dairy (Varies by build)',
+        baseUnit: 'Per Order Build',
+        probeTemp: 'Hot Hold >63°C / Cold <5°C',
+        targetTime: 'Under 6 Mins Ticket Time',
+        shelfLife: 'Immediate Service',
+        photos: ['', '', ''],
+        stepLabels: ['1. Fat Barrier Spread', '2. Bowl-Tossed Greens', '3. Pass Slice & Check'],
+        trainedStaff: ['Craig', 'Jen', 'Sam'],
+        ingredients: [
+          { name: 'Lemon & Dijon Dressing (Toss bowl)', amount: '6ml', unit: '' },
+          { name: 'Aioli / Spiced Mayo Barrier', amount: '20g', unit: '' }
+        ],
+        steps: [
+          'Fat Barrier First: Spread aioli, butter, or melted cheese onto toasted crumb before mounting any wet fillings or greens.',
+          'Never Dress on Bread: Toss rocket or spinach in a cold metal bowl with 5–7ml dressing so bread never goes soggy.',
+          'Pass Verification: Confirm ticket allergens, garnish with micro-herbs or chilli oil right before pass, and wipe board/plate clean.'
+        ],
+        timestamp: 1732300001000
+      },
+
+      // ==================== BARISTA SERVICE SOPs ====================
+      {
+        id: 'sop-barista-espresso',
+        title: 'House Espresso & Flat White Calibration',
+        section: 'barista_sops',
+        category: 'Espresso & Hot Drinks',
+        allergens: 'Dairy (or Oat / Soya / Coconut alternative)',
+        baseUnit: '1x 8oz Flat White (Double Shot)',
+        probeTemp: 'Milk Temp: 60°C–65°C Max',
+        targetTime: '27–30 Secs Extraction | 18g In → 36g Out',
+        shelfLife: 'Serve Immediately (<45s from shot pull)',
+        photos: ['', '', ''],
+        stepLabels: ['1. Dose & Tamp (18g)', '2. Extraction (28s / 36g)', '3. Microfoam & Pour'],
+        trainedStaff: ['Head Barista', 'Sam'],
+        ingredients: [
+          { name: 'Castroni House Espresso Beans (Dry Dose)', amount: '18g', unit: '' },
+          { name: 'Extracted Double Espresso Yield', amount: '36g', unit: '' },
+          { name: 'Cold Whole or MOMA Oat Milk', amount: '160ml', unit: '' }
+        ],
+        steps: [
+          'Dose & Distribute: Purge group head, wipe basket bone-dry, dose exactly 18.0g coffee, distribute level, and tamp flat.',
+          'Extract & Weigh: Lock portafilter and start shot immediately; target 36g liquid espresso in 27–30 seconds (tiger-striped crema).',
+          'Steam & Pour: Steam cold milk to silky microfoam (60°C–65°C max—never scald), swirl pitcher glossy, and pour rosetta/tulip cleanly to the rim.'
+        ],
+        timestamp: 1732300004000
+      },
+      {
+        id: 'sop-barista-iced-strawberry-matcha',
+        title: 'Iced Strawberry Matcha Latte',
+        section: 'barista_sops',
+        category: 'Matcha & Specialty',
+        allergens: 'Dairy (or Oat / Coconut Milk)',
+        baseUnit: '1x 12oz Cold Cup',
+        probeTemp: 'Serve Ice-Cold (<5°C)',
+        targetTime: '90 Secs Drink Build',
+        shelfLife: 'Serve Immediately',
+        photos: ['', '', ''],
+        stepLabels: ['1. Strawberry Base & Ice', '2. Cold Milk Layer', '3. Whisked Matcha Float'],
+        trainedStaff: ['Head Barista', 'Sam'],
+        ingredients: [
+          { name: 'House Strawberry Fruit Mix Syrup', amount: '30ml', unit: '' },
+          { name: 'Ceremonial Matcha Powder (Sieved)', amount: '3g', unit: '' },
+          { name: 'Filtered Water (75°C–80°C)', amount: '35ml', unit: '' },
+          { name: 'Cold Whole or MOMA Oat Milk', amount: '180ml', unit: '' },
+          { name: 'Cubed Ice', amount: '140g', unit: '' }
+        ],
+        steps: [
+          'Fruit Base & Ice: Dispense 30ml House Strawberry Fruit Mix into the bottom of a 12oz clear cold cup and pack full with cubed ice.',
+          'Milk Layer: Pour 180ml cold milk over the ice, leaving 2cm space at the top.',
+          'Whisk & Float Matcha: Whisk 3g sieved matcha with 35ml 78°C water in a chawan/jug until lump-free and frothy, then pour slowly over the back of a spoon to create a clean 3-layer gradient.'
+        ],
+        timestamp: 1732300005000
+      },
+
+      // ==================== PREP & RECIPES: BAKEHOUSE & KITCHEN ====================
+      {
+        id: 'nyc-master-base-a',
+        title: 'MASTER BASE A — Golden Vanilla NYC Cookie Dough (30L Mixer)',
+        section: 'recipes',
+        category: 'NYC Cookies',
+        subCategory: '0. Master Bases (30L Mixer)',
+        baseUnit: '60 Cookies (~8,745g → 3x 2,915g Tubs of 20)',
+        probeTemp: 'Dough Temp <18°C (Cold Cubed Butter)',
+        targetTime: '30L Planetary Paddle | 6 Mins Mix',
+        shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
+        ingredients: [
+          { name: 'Unsalted Butter (Cold Cubed 12°C–14°C)', amount: '1920g', unit: '' },
+          { name: 'Light Soft Brown Sugar', amount: '1440g', unit: '' },
+          { name: 'White Caster Sugar', amount: '780g', unit: '' },
+          { name: 'Whole Free-Range Eggs (Cold, ~12 pcs)', amount: '660g', unit: '' },
+          { name: 'Vanilla Bean Paste', amount: '45g', unit: '' },
+          { name: 'Plain Flour (T55 / Standard)', amount: '3300g', unit: '' },
+          { name: 'Cornflour (Tender Crumb Lock)', amount: '240g', unit: '' },
+          { name: 'Baking Powder', amount: '48g', unit: '' },
+          { name: 'Bicarbonate of Soda', amount: '24g', unit: '' },
+          { name: 'Fine Sea Salt', amount: '42g', unit: '' }
+        ],
+        steps: [
+          '30L Mixer Setup: Fit 30L planetary mixer with flat paddle attachment. Ensure butter is cold-cubed (12°C–14°C).',
+          'Cream Butter & Sugars: Mix 1920g cold cubed butter, 1440g light brown sugar, and 780g caster sugar on Speed 1 (1 min) then Speed 2 (2–3 mins) until combined without aerating.',
+          'Emulsify Eggs & Vanilla: Scrape bowl, add 660g cold eggs and 45g vanilla bean paste on Speed 1 until smooth.',
+          'Dry Incorporation: Add 3300g plain flour, 240g cornflour, 48g baking powder, 24g bicarb, and 42g salt. Mix on Speed 1 for 45–60s MAX.',
+          'Divide into 3x 20-Cookie Tubs: Weigh finished base dough (~8,745g) into 3 airtight tubs of 2,915g each (20 cookies per tub) and label FIFO.'
+        ],
+        timestamp: 1732200900000
+      },
+      {
+        id: 'nyc-master-base-b',
+        title: 'MASTER BASE B — Dark Cocoa NYC Cookie Dough (30L Mixer)',
+        section: 'recipes',
+        category: 'NYC Cookies',
+        subCategory: '0. Master Bases (30L Mixer)',
+        baseUnit: '60 Cookies (~8,745g → 3x 2,915g Tubs of 20)',
+        probeTemp: 'Dough Temp <18°C (Cold Cubed Butter)',
+        targetTime: '30L Planetary Paddle | 6 Mins Mix',
+        shelfLife: '72h Chilled Tubs (<4°C) / 3 Mos Frozen (-18°C)',
+        ingredients: [
+          { name: 'Unsalted Butter (Cold Cubed 12°C–14°C)', amount: '1920g', unit: '' },
+          { name: 'Light Soft Brown Sugar', amount: '1500g', unit: '' },
+          { name: 'White Caster Sugar', amount: '720g', unit: '' },
+          { name: 'Whole Free-Range Eggs (Cold, ~12 pcs)', amount: '660g', unit: '' },
+          { name: 'Vanilla Bean Paste', amount: '45g', unit: '' },
+          { name: 'Plain Flour (T55 / Standard)', amount: '2820g', unit: '' },
+          { name: 'Dutch-Processed Dark Cocoa Powder (Sifted)', amount: '480g', unit: '' },
+          { name: 'Cornflour', amount: '240g', unit: '' },
+          { name: 'Baking Powder', amount: '48g', unit: '' },
+          { name: 'Bicarbonate of Soda', amount: '30g', unit: '' },
+          { name: 'Fine Sea Salt', amount: '45g', unit: '' }
+        ],
+        steps: [
+          'Cream Butter & Sugars: Mix cold cubed butter and sugars on Speed 1–2 until combined without over-whipping.',
+          'Eggs & Vanilla: Beat in 660g cold eggs and 45g vanilla paste on Speed 1.',
+          'Dry Incorporation: Sift cocoa powder with flour, cornflour, raising agents, and salt; mix on Speed 1 for 45–60s MAX.',
+          'Divide into 3x 20-Cookie Tubs: Scale into 3 tubs of 2,915g each and label FIFO.'
+        ],
+        timestamp: 1732200890000
+      },
+      {
+        id: 'nyc-choc-chip-callets',
+        title: 'Chocolate Chip (Callets or Feves) NYC Cookie',
+        section: 'recipes',
+        category: 'NYC Cookies',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~3,910g total | ~195g each)',
+        probeTemp: 'Core: 86°C–88°C (Gooey Centre)',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Dark Chocolate Callets or Feves (54%–70%)', amount: '600g', unit: '' },
+          { name: 'Milk Chocolate Callets or Feves (33%–38%)', amount: '300g', unit: '' },
+          { name: 'Maldon Sea Salt Flakes (Hot Finish)', amount: '7g', unit: '' }
+        ],
+        steps: [
+          'Fold Inclusions: Fold 600g dark chocolate callets and 300g milk chocolate callets into 2,915g Master Base A on Speed 1 for 10–15s.',
+          'Scale & Shape Tall Mounds: Weigh 20 equal portions of ~190g into tall craggy cylinders.',
+          'Bake & Finish: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins until golden edges set; sprinkle hot with Maldon sea salt flakes.'
+        ],
+        timestamp: 1732200800000
+      },
+      {
+        id: 'nyc-biscoff-loaded',
+        title: 'Biscoff Loaded NYC Cookie (Biscuit Crown)',
+        section: 'recipes',
+        category: 'NYC Cookies',
+        subCategory: 'Base A (Golden Vanilla)',
+        baseUnit: '20 Cookies (~4,380g total | ~219g each)',
+        probeTemp: 'Core: Molten Smooth Biscoff Centre',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–13 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base A — Golden Vanilla Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Lotus Biscoff Smooth Spread (20x 25g Frozen Cores)', amount: '500g', unit: '' },
+          { name: 'Lotus Biscoff Biscuits (Crushed in Dough)', amount: '300g', unit: '' },
+          { name: 'White Chocolate Chips', amount: '450g', unit: '' },
+          { name: 'Whole Lotus Biscoff Biscuits (Halved — Top Crown)', amount: '20pc', unit: '' }
+        ],
+        steps: [
+          'Freeze Biscoff Cores: Scoop 20 x 25g dollops of Biscoff spread onto parchment and freeze solid 2+ hours.',
+          'Mix & Stuff: Fold crushed biscuits and white chocolate chips into Master Base A, scale 20 x ~183g portions, enclose frozen cores, and chill 1–2 hours.',
+          'Bake & Crown: Bake at 175°C Dry Heat (Low Fan) for 11–13 mins; immediately press half a Lotus Biscoff biscuit into each warm cookie.'
+        ],
+        timestamp: 1732200790000
+      },
+      {
+        id: 'nyc-double-chocolate',
+        title: 'Double Chocolate NYC Cookie',
+        section: 'recipes',
+        category: 'NYC Cookies',
+        subCategory: 'Base B (Dark Cocoa)',
+        baseUnit: '20 Cookies (~4,115g total | ~206g each)',
+        probeTemp: 'Core: 86°C–88°C (Molten Chocolate)',
+        targetTime: 'Rational SCC: 175°C Dry Heat | Low Fan | 11–12 Mins',
+        shelfLife: '4 Days Ambient Dome / 3 Mos Frozen Balls (-18°C)',
+        ingredients: [
+          { name: 'Master Base B — Dark Cocoa Dough (1/3 of 30L Batch)', amount: '2915g', unit: '' },
+          { name: 'Dark Chocolate Feves (70% Couverture)', amount: '600g', unit: '' },
+          { name: 'Milk Chocolate Callets / Chips', amount: '400g', unit: '' },
+          { name: 'Soft Caramel Fudge Cubes (10mm)', amount: '200g', unit: '' }
+        ],
+        steps: [
+          'Fold Inclusions: Fold 600g dark chocolate feves, 400g milk chocolate callets, and 200g caramel fudge cubes into Master Base B on Speed 1 for 10–15s.',
+          'Scale & Bake: Portion into 20 x ~205g tall craggy balls, chill 2 hours, and bake at 175°C Dry Heat (Low Fan) for 11–12 mins.'
+        ],
+        timestamp: 1732200780000
+      },
+      {
+        id: 'cookie-pie-master-base',
+        title: 'MASTER COOKIE PIE BASE DOUGH (1x Pan / Scale 4x for 30L Mixer)',
+        section: 'recipes',
+        category: 'Cookie Pies',
+        subCategory: '0. Master Cookie Pie Base',
+        baseUnit: '1x MasterClass Pan 35x24x5cm (~2.50kg Dough / 12 Slices)',
+        probeTemp: 'Overnight Chill Mandatory Before Slicing',
+        targetTime: 'Rational SCC: 160°C Dry Heat | 0% Hum | Low Fan | 30–33 Mins',
+        shelfLife: '4 Days Ambient / 7 Days Chilled (FIFO)',
+        ingredients: [
+          { name: 'Unsalted Butter (Softened 18°C–20°C)', amount: '450g', unit: '' },
+          { name: 'Light Brown Sugar (Sieved)', amount: '350g', unit: '' },
+          { name: 'Caster Sugar', amount: '200g', unit: '' },
+          { name: 'Whole Eggs (Whisked, ~4 Large)', amount: '200g', unit: '' },
+          { name: 'Vanilla Bean Paste', amount: '15g', unit: '' },
+          { name: 'Plain Flour', amount: '875g', unit: '' },
+          { name: 'Cornflour', amount: '40g', unit: '' },
+          { name: 'Bicarbonate of Soda', amount: '10g', unit: '' },
+          { name: 'Fine Sea Salt', amount: '8g', unit: '' },
+          { name: 'Micro Chocolate Chips (Chilled)', amount: '400g', unit: '' }
+        ],
+        steps: [
+          'Cream Base: Cream softened butter and sugars for 5 mins, beat in eggs and vanilla, fold in dry ingredients and micro choc chips.',
+          'Press Base & Walls: Press 1,250g dough into lined 35x24x5cm MasterClass pan (3cm up walls) and chill 20 mins.',
+          'Fill, Lid & Bake: Spread chosen filling, seal with rolled 1,250g dough lid, bake at 160°C Dry Heat (Low Fan) for 30–33 mins, chill overnight, and slice 3x4 (12 portions).'
+        ],
+        timestamp: 1732200860000
+      },
+      {
+        id: 'cookie-pie-nutella-bueno',
+        title: 'Nutella & Kinder Bueno Cookie Pie (1x Pan Filling)',
+        section: 'recipes',
+        category: 'Cookie Pies',
+        subCategory: 'Cookie Pie Flavours',
+        baseUnit: '1x MasterClass Pan (12 Slices)',
+        probeTemp: 'Service Flash: 180°C for 90s',
+        targetTime: 'Rational SCC: 160°C Dry Heat | Low Fan | 30–33 Mins',
+        shelfLife: '4 Days Ambient / 7 Days Chilled (FIFO)',
+        ingredients: [
+          { name: 'Master Cookie Pie Base Dough (1,250g Base + 1,250g Lid)', amount: '2500g', unit: '' },
+          { name: 'Nutella Hazelnut Spread', amount: '600g', unit: '' },
+          { name: 'Kinder Bueno Bars (Coarsely Chopped)', amount: '300g', unit: '' }
+        ],
+        steps: [
+          'Press 1,250g base dough into lined pan and chill 20 mins; spread 600g Nutella and 300g chopped Kinder Bueno.',
+          'Seal with 1,250g dough lid, bake at 160°C for 30–33 mins, chill overnight, and slice into 12 portions.'
+        ],
+        timestamp: 1732200850000
+      },
+      {
+        id: 'sample-brownies',
+        title: 'Fudgy Counter Brownies (Master Bowl)',
+        section: 'recipes',
+        category: 'Bakes',
+        subCategory: 'Brownies',
+        baseUnit: '17–18 Tins (900g/tin)',
+        probeTemp: 'Slight centre wobble at 24m',
+        targetTime: 'Rational 165°C Dry Heat | 0% Hum | 23–25m',
+        shelfLife: '7 Days Counter Rotation',
+        ingredients: [
+          { name: 'Dark Chocolate Buttons (50-70%)', amount: '3000g', unit: '' },
+          { name: 'Unsalted Butter', amount: '3000g', unit: '' },
+          { name: 'Brown Soft Sugar', amount: '4125g', unit: '' },
+          { name: 'Large Free-Range Eggs', amount: '60pc', unit: '' },
+          { name: 'Plain Flour (Sieved)', amount: '1500g', unit: '' },
+          { name: 'Premium Cocoa Powder', amount: '750g', unit: '' }
+        ],
+        steps: [
+          'Melt chocolate and butter gently; cool slightly.',
+          'Whip eggs and brown sugar on high 4–5 mins to ribbon stage, fold in warm chocolate mix, then fold in sifted flour and cocoa for 30s max.',
+          'Scale 900g per lined MasterClass tin, bake at 165°C (0% moisture) 23–25 mins, chill overnight, and slice with hot dry knife.'
+        ],
+        timestamp: 1732100001000
+      },
+      {
+        id: 'sample-whole-orange-loaf',
+        title: 'Boiled Whole-Orange Loaf Cake',
+        section: 'recipes',
+        category: 'Loaf Cakes',
+        subCategory: '',
+        baseUnit: '1x GN 1/3 Deep Loaf (12 Slices)',
+        probeTemp: 'Core: 94°C–96°C',
+        targetTime: 'Rational SCC 165°C Dry Heat | Low Fan | 45–55m',
+        shelfLife: '5 Days Ambient Covered on Counter',
+        ingredients: [
+          { name: 'Whole Seedless Oranges (Simmered Whole)', amount: '435g', unit: '' },
+          { name: 'Whole Free-Range Eggs', amount: '350g', unit: '' },
+          { name: 'Caster Sugar', amount: '300g', unit: '' },
+          { name: 'Ground Almonds', amount: '200g', unit: '' },
+          { name: 'Self-Raising Flour (Sifted)', amount: '150g', unit: '' },
+          { name: 'Baking Powder', amount: '8g', unit: '' },
+          { name: 'Fine Sea Salt', amount: '3g', unit: '' },
+          { name: 'Apricot Jam (Warm Glaze)', amount: '30g', unit: '' },
+          { name: 'Toasted Flaked Almonds (Finish)', amount: '25g', unit: '' }
+        ],
+        steps: [
+          'Simmer Whole Oranges: Boil 435g whole unpeeled oranges covered in water for 45–60 mins until tender; drain, cool 15 mins, and blitz skins-and-all until silky smooth.',
+          'Combine Batter: Whisk eggs and sugar to ribbon stage, then fold in smooth orange puree, ground almonds, sifted self-raising flour, baking powder, and salt.',
+          'Bake & Finish: Bake in lined GN 1/3 deep tin at 165°C Dry Heat (Low Fan) for 45–55 mins to 94°C–96°C core; cool, brush with warm apricot jam, scatter toasted flaked almonds, and slice into 12.'
+        ],
+        timestamp: 1732100003000
+      },
+      {
+        id: 'sample-granola',
+        title: 'House Tonka & Maple Granola',
+        section: 'recipes',
+        category: 'Main Recipes',
+        baseUnit: 'Approx. 1.47kg (per 1x Batch)',
+        probeTemp: 'Even Golden Crisp',
+        targetTime: 'Rational SCC 140°C Dry Heat | Fan 2 | 15m + 10m',
+        shelfLife: '14 Days Ambient (FIFO)',
+        ingredients: [
+          { name: 'Rolled Oats', amount: '600g', unit: '' },
+          { name: 'Maple Flavoured Syrup', amount: '300g', unit: '' },
+          { name: 'Vegetable Oil', amount: '20ml', unit: '' },
+          { name: 'Fine Sea Salt', amount: '7g', unit: '' },
+          { name: 'Grated Tonka Bean', amount: '1pc', unit: '' },
+          { name: 'Flaked Almonds (Mid-Bake)', amount: '200g', unit: '' },
+          { name: 'Mixed Chopped Nuts (Mid-Bake)', amount: '100g', unit: '' },
+          { name: 'Dried Fruit & Papaya (Post-Bake Cold)', amount: '250g', unit: '' }
+        ],
+        steps: [
+          'Coat oats in maple syrup, oil, salt, and microplaned tonka bean; spread onto 1/1 GN tray and bake at 140°C for 15 mins.',
+          'Add flaked almonds and chopped nuts, toss, and bake 10–12 mins more until golden; cool completely before folding in dried fruit.'
+        ],
+        timestamp: 1732100005000
+      },
+      {
+        id: 'sample-shakshuka',
+        title: 'Shakshuka Base (Zero-Hob Rational Method)',
+        section: 'recipes',
+        category: 'Main Recipes',
+        baseUnit: '20 Portions (5kg / 1x GN)',
+        probeTemp: 'Hold >63°C / Chill <5°C in 90m',
+        targetTime: 'Rational Combi 160°C 25m → Hot Air 175°C 25m',
+        shelfLife: '4 Days Fridges / 3 Mos Freezers',
+        ingredients: [
+          { name: 'Olive Oil', amount: '120ml', unit: '' },
+          { name: 'Brown Onions (Pulsed 5–8mm)', amount: '800g', unit: '' },
+          { name: 'Fresh Garlic Cloves (Minced)', amount: '60g', unit: '' },
+          { name: 'Smokey Harissa Paste', amount: '160g', unit: '' },
+          { name: 'Tomato Paste (Double Conc.)', amount: '120g', unit: '' },
+          { name: 'Canned Chopped Tomatoes', amount: '3200g', unit: '' },
+          { name: 'Roasted Red Peppers (Drained)', amount: '1250g', unit: '' },
+          { name: 'Ground Cumin & Smoked Paprika', amount: '50g', unit: '' },
+          { name: 'Fine Sea Salt', amount: '27.5g', unit: '' }
+        ],
+        steps: [
+          'Combine oil, pulsed onions, garlic, harissa, tomato paste, spices, chopped tomatoes, and peppers in 100mm 1/1 GN pan.',
+          'Run Rational Combi 160°C (25% Steam, Fan 3) for 25 mins, stir edge-to-center, then run Hot Air 175°C (0% Steam) for 25–30 mins until glossy.'
+        ],
+        timestamp: 1732100004000
+      },
+      {
+        id: 'sample-lemon-dijon-dressing',
+        title: 'House Lemon & Dijon Dressing',
+        section: 'recipes',
+        category: 'Sauces & Dressings',
+        baseUnit: '~500ml Emulsion',
+        probeTemp: 'Cold <5°C',
+        targetTime: 'Stick Blender Emulsion',
+        shelfLife: '7–10 Days Chilled (<5°C)',
+        ingredients: [
+          { name: 'Fresh Lemon Juice & Zest', amount: '124ml', unit: '' },
+          { name: 'White Wine Vinegar', amount: '30ml', unit: '' },
+          { name: 'Dijon Mustard', amount: '25g', unit: '' },
+          { name: 'Honey or Agave', amount: '20g', unit: '' },
+          { name: 'EVOO & Neutral Oil (50/50)', amount: '300ml', unit: '' },
+          { name: 'Sea Salt & Black Pepper', amount: '7.5g', unit: '' }
+        ],
+        steps: [
+          'Blend lemon juice, zest, vinegar, Dijon, honey, salt, and pepper on high 15s, then stream in oils on medium until glossy.'
+        ],
+        timestamp: 1732100006000
+      },
+      {
+        id: 'sample-flatbread-dough',
+        title: 'Par-Baked Flatbread & Panuozzo Dough',
+        section: 'recipes',
+        category: 'Bread & Doughs',
+        baseUnit: '12x 130g Balls (~1,560g)',
+        probeTemp: 'FDT: 23°C–25°C',
+        targetTime: 'Lincat Deck Oven 350°C (90s–2m)',
+        shelfLife: '16h Ambient / 3 Days Fridges',
+        ingredients: [
+          { name: 'Strong Pizza Flour', amount: '910g', unit: '' },
+          { name: 'Chilled Water (Split 550g / 60g)', amount: '610g', unit: '' },
+          { name: 'Fine Sea Salt', amount: '23g', unit: '' },
+          { name: 'Extra Virgin Olive Oil', amount: '14g', unit: '' },
+          { name: 'Instant Dry Yeast', amount: '2g', unit: '' }
+        ],
+        steps: [
+          'Mix flour, yeast, and 550g water on Speed 1 for 4–5 mins; add salt and remaining 60g water on Speed 2, finish with EVOO, cold ferment 24–48h, and par-bake at 350°C for 90s.'
+        ],
+        timestamp: 1732100002000
+      },
+      {
+        id: 'sample-strawberry-fruit-mix',
+        title: 'Strawberry "Fruit Mix" Syrup (GF / Vegan)',
+        section: 'recipes',
+        category: 'House Syrups & Cold Foams',
+        baseUnit: '~1.8kg (~60 Portions @ 30ml)',
+        probeTemp: 'Immediate Ice Bath Shock',
+        targetTime: 'Rational Combi 100°C | 50% Steam | 15 Mins',
+        shelfLife: '14 Days Chilled (<5°C)',
+        ingredients: [
+          { name: 'Frozen Strawberries (Slightly Thawed)', amount: '1000g', unit: '' },
+          { name: 'Caster Sugar', amount: '800g', unit: '' },
+          { name: 'Filtered Water', amount: '150ml', unit: '' },
+          { name: 'Fresh Lemon Juice', amount: '50g', unit: '' },
+          { name: 'Fine Sea Salt', amount: '2g', unit: '' }
+        ],
+        steps: [
+          'Puree strawberries in Robot-Coupe, combine with sugar, water, and salt in solid 1/2 GN pan, cook in Rational at 100°C (50% steam) for 15 mins, whisk in lemon juice, and plunge into ice bath.'
+        ],
+        timestamp: 1732100031000
+      }
+    ];
+
+    const SAMPLE_HACCP = [
+      { id: 'hc-1', label: 'Opening Fridges & Freezers Temp Check (<5°C Fridges / -18°C Freezers)', done: false },
+      { id: 'hc-2', label: 'Hot-Hold & Core Probe Check (≥75°C Core / >63°C Hot Hold)', done: false },
+      { id: 'hc-3', label: 'Blast Chill / 90-Min Rapid Cool Log (<5°C within 90 mins)', done: false },
+      { id: 'hc-4', label: 'FIFO Date-Dot, Allergen Matrix & Sanitizer Check', done: false }
+    ];
+
+    function compressImageFile(file, maxDim = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function createDefaultStockState() {
+      const counts = {};
+      const countedFlags = {};
+      DEFAULT_STOCK_ITEMS.forEach((item) => {
+        counts[item.id] = 0;
+        countedFlags[item.id] = false;
+      });
+      return {
+        countMode: 'quick',
+        deliveryWindow: 'next_mon',
+        activeZone: 'ALL',
+        suppliers: structuredClone(DEFAULT_SUPPLIERS),
+        items: structuredClone(DEFAULT_STOCK_ITEMS),
+        counts,
+        countedFlags,
+        rebalancedMoves: {}
+      };
+    }
+
+    function loadStockState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.stockState);
+        if (!raw) return createDefaultStockState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultStockState();
+        const mergedSuppliers = { ...def.suppliers, ...(parsed.suppliers || {}) };
+        const mergedItems = Array.isArray(parsed.items) && parsed.items.length ? parsed.items : def.items;
+        const mergedCounts = { ...def.counts };
+        const mergedFlags = { ...def.countedFlags };
+        mergedItems.forEach((it) => {
+          mergedCounts[it.id] = typeof (parsed.counts && parsed.counts[it.id]) === 'number' ? Math.max(0, parsed.counts[it.id]) : 0;
+          mergedFlags[it.id] = Boolean(parsed.countedFlags && parsed.countedFlags[it.id]);
+        });
+        return {
+          ...def,
+          ...parsed,
+          suppliers: mergedSuppliers,
+          items: mergedItems,
+          counts: mergedCounts,
+          countedFlags: mergedFlags,
+          rebalancedMoves: parsed.rebalancedMoves || {}
+        };
+      } catch (err) {
+        return createDefaultStockState();
+      }
+    }
+
     // Global State
     window.specs = loadFromStorage(STORAGE_KEYS.specs, SAMPLE_SPECS);
     let stockState = loadStockState();
@@ -1415,11 +1465,11 @@
     let managerPin = '1404';
 
     window.currentSection = 'home';
-    let currentDepartment = null;
-    let currentSopDept = null; // null | 'sops' | 'barista_sops'
-    let showArchivedSpecs = false;
+    let currentSopDept = null; // 'sops' (Kitchen SOPs) | 'barista_sops' (Barista SOPs) | null
+    let currentDepartment = null; // 'kitchen' | 'bakehouse' | 'bar' | null
     let currentCategory = 'all';
     let currentSubGroup = null;
+    let showArchivedSpecs = false;
     let searchQuery = '';
     let isManager = false;
     let pinBuffer = '';
@@ -1438,8 +1488,7 @@
           counts: stockState.counts,
           countedFlags: stockState.countedFlags,
           deliveryWindow: stockState.deliveryWindow,
-          countMode: stockState.countMode,
-          rebalancedMoves: stockState.rebalancedMoves || {},
+          items: stockState.items,
           updatedAt: Date.now()
         }, { merge: true }).catch(() => {});
       }
@@ -1456,37 +1505,11 @@
         : 'ph-bold ph-check-circle text-brand-terracotta text-base shrink-0';
       banner.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { banner.classList.add('hidden'); }, 3400);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
     }
 
-    function compressImageFile(file, maxDim = 900, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-              else { w = Math.round((w * maxDim) / h); h = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // Firebase Sync
     function initFirebaseSync() {
       try {
         const firebaseConfig = {
@@ -1501,21 +1524,13 @@
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
 
-          const pinDocRef = db.collection("lula_config").doc("manager_pin");
-          pinDocRef.get().then((docSnap) => {
+          db.collection("lula_config").doc("manager_pin").get().then((docSnap) => {
             if (docSnap.exists && /^\d{4}$/.test(docSnap.data().pin || '')) {
               managerPin = docSnap.data().pin;
               localStorage.setItem(STORAGE_KEYS.pin, managerPin);
-            } else {
-              managerPin = '1404';
-              localStorage.setItem(STORAGE_KEYS.pin, '1404');
-              pinDocRef.set({ pin: '1404', updatedAt: Date.now() }, { merge: true }).catch(() => {});
             }
-          }).catch(() => {
-            managerPin = '1404';
-          });
+          }).catch(() => {});
 
-          // Live sync for training rosters (Kitchen & Barista)
           db.collection("lula_config").doc("training_rosters").onSnapshot((docSnap) => {
             if (docSnap.exists) {
               const d = docSnap.data();
@@ -1528,53 +1543,42 @@
                 saveToStorage(STORAGE_KEYS.baristaRoster, baristaRoster);
               }
               if (currentModalSpec) renderDetailContent();
-              renderCatalog();
+              if (window.currentSection === 'sops') renderCatalog();
             }
           });
 
-          // Live sync for stock walk across devices
           db.collection("lula_config").doc("live_stock_walk").onSnapshot((docSnap) => {
             if (docSnap.exists) {
-              const d = docSnap.data();
-              if (d.counts) stockState.counts = { ...stockState.counts, ...d.counts };
-              if (d.countedFlags) stockState.countedFlags = { ...stockState.countedFlags, ...d.countedFlags };
-              if (d.deliveryWindow) stockState.deliveryWindow = d.deliveryWindow;
-              if (d.countMode) stockState.countMode = d.countMode;
-              if (d.rebalancedMoves) stockState.rebalancedMoves = d.rebalancedMoves;
+              const data = docSnap.data();
+              if (data.counts) stockState.counts = { ...stockState.counts, ...data.counts };
+              if (data.countedFlags) stockState.countedFlags = { ...stockState.countedFlags, ...data.countedFlags };
+              if (Array.isArray(data.items) && data.items.length) stockState.items = data.items;
+              if (data.deliveryWindow) stockState.deliveryWindow = data.deliveryWindow;
               saveToStorage(STORAGE_KEYS.stockState, stockState);
               if (window.currentSection === 'stock') renderStockEngine();
             }
           });
 
-          // Live sync for SOPs & Recipes
           db.collection("lula_specs").onSnapshot((snapshot) => {
             if (isSavingSpec) return;
             if (!snapshot.empty) {
               const items = [];
               snapshot.forEach(doc => {
-                items.push({ id: doc.id, ...doc.data() });
+                const data = { id: doc.id, ...doc.data() };
+                if (data.section === 'barista') data.section = 'barista_sops';
+                items.push(data);
               });
               const existingIds = new Set(items.map(s => s.id));
               const existingTitles = new Set(items.map(s => (s.title || '').trim().toLowerCase()));
-              const missingSamples = SAMPLE_SPECS.filter(
-                s => !existingIds.has(s.id) && !existingTitles.has((s.title || '').trim().toLowerCase())
-              );
-              if (missingSamples.length > 0) {
-                missingSamples.forEach(ms => {
+              SAMPLE_SPECS.forEach(ms => {
+                if (!existingIds.has(ms.id) && !existingTitles.has((ms.title || '').trim().toLowerCase())) {
                   items.push(ms);
                   db.collection("lula_specs").doc(ms.id).set(ms, { merge: true }).catch(() => {});
-                });
-              }
+                }
+              });
               items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
               window.specs = items;
               saveToStorage(STORAGE_KEYS.specs, items);
-              if (currentModalSpec) {
-                const updated = items.find(x => x.id === currentModalSpec.id);
-                if (updated) {
-                  currentModalSpec = updated;
-                  renderDetailContent();
-                }
-              }
               renderCategoryPills();
               renderActiveView();
             }
@@ -1586,7 +1590,9 @@
     }
 
     function mergeMissingSampleSpecsLocally() {
-      const current = Array.isArray(window.specs) ? [...window.specs] : [];
+      const current = (Array.isArray(window.specs) ? [...window.specs] : []).map(s =>
+        s.section === 'barista' ? { ...s, section: 'barista_sops' } : s
+      );
       const byId = new Map(current.map(s => [s.id, s]));
       const existingTitles = new Set(current.map(s => (s.title || '').trim().toLowerCase()));
       let changed = false;
@@ -1622,33 +1628,12 @@
     function getAllCategoriesForSection(sec) {
       const set = new Set(DEFAULT_CATEGORIES[sec] || []);
       (window.specs || []).forEach(s => {
-        const effectiveSec = (s.section === 'barista') ? 'barista_sops' : s.section;
-        if (effectiveSec === sec && s.category && s.category.trim()) {
+        const normSec = s.section === 'barista' ? 'barista_sops' : s.section;
+        if (normSec === sec && s.category && s.category.trim()) {
           set.add(s.category.trim());
         }
       });
       return Array.from(set);
-    }
-
-    function getRosterForSpec(spec) {
-      const sec = (spec && spec.section === 'barista') ? 'barista_sops' : (spec && spec.section);
-      return sec === 'barista_sops' ? baristaRoster : kitchenRoster;
-    }
-
-    function isSopSpec(spec) {
-      if (!spec) return false;
-      return spec.section === 'sops' || spec.section === 'barista_sops' || spec.section === 'barista';
-    }
-
-    function getDepartmentForCategory(catName) {
-      const lower = (catName || '').trim().toLowerCase();
-      if (!lower) return 'kitchen';
-      for (const dept of RECIPE_DEPARTMENTS) {
-        if (dept.categories.some(c => c.toLowerCase() === lower)) return dept.id;
-      }
-      if (lower.includes('bake') || lower.includes('cookie') || lower.includes('brownie') || lower.includes('cake') || lower.includes('pie')) return 'bakehouse';
-      if (lower.includes('bar') || lower.includes('syrup') || lower.includes('espresso') || lower.includes('matcha') || lower.includes('cocktail')) return 'bar';
-      return 'kitchen';
     }
 
     function handleSmartPaste(raw) {
@@ -1668,8 +1653,8 @@
         } else if (line.match(/^Section\s*:\s*/i)) {
           if (isEditingExisting) return;
           let sec = line.replace(/^Section\s*:\s*/i, '').trim().toLowerCase();
-          if (sec.includes('barista')) sec = 'barista_sops';
-          else if (sec.includes('sop')) sec = 'sops';
+          if (sec.includes('barista') || sec.includes('bar_sop')) sec = 'barista_sops';
+          else if (sec.includes('sop') || sec.includes('kitchen')) sec = 'sops';
           else sec = 'recipes';
           document.getElementById('import-section').value = sec;
           updateCategoryDropdown(sec);
@@ -1680,24 +1665,25 @@
           const sec = document.getElementById('import-section').value;
           updateCategoryDropdown(sec, cat);
           updateSubCategoryDropdown(sec, cat);
-        } else if (line.match(/^Allergens\s*:\s*/i)) {
-          document.getElementById('import-allergens').value = line.replace(/^Allergens\s*:\s*/i, '').trim();
         } else if (line.match(/^(Sub-?Category|Sub-?Heading|Group)\s*:\s*/i)) {
           if (isEditingExisting) return;
           const subVal = line.replace(/^(Sub-?Category|Sub-?Heading|Group)\s*:\s*/i, '').trim();
           const sec = document.getElementById('import-section').value;
-          updateSubCategoryDropdown(sec, getSelectedCategoryFromModal(), subVal);
-        } else if (line.match(/^(Base Yield Unit|Batch Yield|Yield|Portion Size).*?:/i)) {
-          document.getElementById('import-base-unit').value = line.replace(/^(Base Yield Unit.*?|Batch Yield.*?|Yield.*?|Portion Size.*?):\s*/i, '').trim();
-        } else if (line.match(/^(Rational Pre-?Heat|Pre-?Heat|Target Time).*?:/i)) {
-          document.getElementById('import-time').value = line.replace(/^(Rational Pre-?Heat.*?|Pre-?Heat.*?|Target Time.*?):\s*/i, '').trim();
-        } else if (line.match(/^(Shelf Life|Storage Vessel).*?:/i)) {
-          document.getElementById('import-shelf').value = line.replace(/^(Shelf Life.*?|Storage Vessel.*?):\s*/i, '').trim();
-        } else if (line.match(/^(Core Probe|Quality Target|Probe|Portion Cost).*?:/i)) {
-          document.getElementById('import-probe').value = line.replace(/^(Core Probe.*?|Quality Target.*?|Probe.*?|Portion Cost.*?):\s*/i, '').trim();
+          const cat = getSelectedCategoryFromModal();
+          updateSubCategoryDropdown(sec, cat, subVal);
+        } else if (line.match(/^Allergens?\s*:\s*/i)) {
+          document.getElementById('import-allergens').value = line.replace(/^Allergens?\s*:\s*/i, '').trim();
+        } else if (line.match(/^(Base Yield Unit|Batch Yield|Portion Size|Yield).*?:/i)) {
+          document.getElementById('import-base-unit').value = line.replace(/^(Base Yield Unit.*?|Batch Yield.*?|Portion Size.*?|Yield.*?):\s*/i, '').trim();
+        } else if (line.match(/^(Rational Pre-?Heat|Pre-?Heat|Target Time|Cook Spec).*?:/i)) {
+          document.getElementById('import-time').value = line.replace(/^(Rational Pre-?Heat.*?|Pre-?Heat.*?|Target Time.*?|Cook Spec.*?):\s*/i, '').trim();
+        } else if (line.match(/^(Shelf Life|Storage).*?:/i)) {
+          document.getElementById('import-shelf').value = line.replace(/^(Shelf Life.*?|Storage.*?):\s*/i, '').trim();
+        } else if (line.match(/^(Core Probe|Quality Target|Probe|Internal Temp).*?:/i)) {
+          document.getElementById('import-probe').value = line.replace(/^(Core Probe.*?|Quality Target.*?|Probe.*?|Internal Temp.*?):\s*/i, '').trim();
         } else if (line.match(/^(1x\s*Base\s*Ingredients|Ingredients).*?:/i)) {
           currentField = 'ingredients';
-        } else if (line.match(/^(Method\s*\/\s*Prep\s*Workflow|Method|Steps|Workflow).*?:/i)) {
+        } else if (line.match(/^(Method|Steps|Workflow).*?:/i)) {
           currentField = 'method';
         } else if (currentField === 'ingredients') {
           const cleanBullet = line.replace(/^[-•*]\s*/, '').trim();
@@ -1738,8 +1724,8 @@
     function getExistingSubCategories(sectionVal, categoryVal) {
       const set = new Set();
       (window.specs || []).forEach(s => {
-        const effectiveSec = (s.section === 'barista') ? 'recipes' : s.section;
-        if (effectiveSec === sectionVal && (!categoryVal || (s.category || '').toLowerCase() === categoryVal.toLowerCase())) {
+        const normSec = s.section === 'barista' ? 'barista_sops' : s.section;
+        if (normSec === sectionVal && (!categoryVal || (s.category || '').toLowerCase() === categoryVal.toLowerCase())) {
           const sc = (s.subCategory || '').trim();
           if (sc) set.add(sc);
         }
@@ -1753,9 +1739,9 @@
       const existingSubs = getExistingSubCategories(sectionVal, categoryVal);
 
       select.innerHTML = [
-        `<option value="">None</option>`,
+        `<option value="">None (No sub-heading)</option>`,
         ...existingSubs.map(sc => `<option value="${sc}">${sc}</option>`),
-        `<option value="__custom__">+ Custom...</option>`
+        `<option value="__custom__">+ Custom sub-heading...</option>`
       ].join('');
 
       const trimmed = (selectedSubCategory || '').trim();
@@ -1818,49 +1804,34 @@
       const isStock = window.currentSection === 'stock';
       const stockBtn = document.getElementById('toolbar-stock-line-btn');
       const syncBtn = document.getElementById('toolbar-sync-sheet-btn');
-      const hintEl = document.getElementById('manager-toolbar-hint');
-
       if (stockBtn) stockBtn.classList.toggle('hidden', !isStock);
       if (syncBtn) syncBtn.classList.toggle('hidden', !isStock);
-      if (hintEl) {
-        hintEl.textContent = isStock
-          ? 'Weekday/Weekend Pars & Stock Lines editable'
-          : 'SOPs, 3-step photos & training sign-offs editable';
-      }
     }
 
     function setSection(sec) {
       window.currentSection = sec;
-      currentDepartment = null;
       currentSopDept = null;
-      showArchivedSpecs = false;
+      currentDepartment = null;
       currentCategory = 'all';
       currentSubGroup = null;
+      showArchivedSpecs = false;
       updateManagerToolbarButtons();
       renderCategoryPills();
       renderActiveView();
     }
 
-    function openSopDepartment(sopSecKey) {
-      currentSopDept = sopSecKey;
-      showArchivedSpecs = false;
+    function openSopDepartment(sectionKey) {
+      currentSopDept = sectionKey;
       currentCategory = 'all';
-      currentSubGroup = null;
+      showArchivedSpecs = false;
       renderCategoryPills();
       renderCatalog();
     }
 
     function backToSopDepartments() {
       currentSopDept = null;
-      showArchivedSpecs = false;
       currentCategory = 'all';
-      currentSubGroup = null;
-      renderCategoryPills();
-      renderCatalog();
-    }
-
-    function toggleArchivedFilter() {
-      showArchivedSpecs = !showArchivedSpecs;
+      showArchivedSpecs = false;
       renderCategoryPills();
       renderCatalog();
     }
@@ -1903,6 +1874,13 @@
       renderCatalog();
     }
 
+    function toggleArchivedFilter() {
+      showArchivedSpecs = !showArchivedSpecs;
+      currentCategory = 'all';
+      renderCategoryPills();
+      renderCatalog();
+    }
+
     function handleSearch(val) {
       searchQuery = (val || '').trim().toLowerCase();
       if (window.currentSection === 'home' && searchQuery.length > 0) {
@@ -1915,7 +1893,7 @@
 
     function renderCategoryPills() {
       const wrapper = document.getElementById('category-bar-wrapper');
-      const isSpecSection = ['recipes', 'sops', 'barista_sops'].includes(window.currentSection);
+      const isSpecSection = ['recipes', 'sops'].includes(window.currentSection);
       if (!isSpecSection) {
         wrapper.classList.add('hidden');
         return;
@@ -1928,23 +1906,32 @@
       if (window.currentSection === 'sops') {
         pillsHtml += `
           <button type="button" onclick="backToSopDepartments()" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
-            !currentSopDept ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+            !currentSopDept
+              ? 'bg-brand-forest text-brand-cream shadow-2xs'
+              : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
           }">All Stations</button>
-          <button type="button" onclick="openSopDepartment('sops')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
-            currentSopDept === 'sops' ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
-          }">Kitchen SOPs</button>
-          <button type="button" onclick="openSopDepartment('barista_sops')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
-            currentSopDept === 'barista_sops' ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
-          }">Barista SOPs</button>
         `;
+        SOP_DEPARTMENTS.forEach(dept => {
+          pillsHtml += `
+            <button type="button" onclick="openSopDepartment('${dept.sectionKey}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+              currentSopDept === dept.sectionKey
+                ? 'bg-brand-forest text-brand-cream shadow-2xs'
+                : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+            }">${dept.label}</button>
+          `;
+        });
         if (currentSopDept) {
-          const cats = ["All", ...getAllCategoriesForSection(currentSopDept)];
+          const cats = ['All', ...getAllCategoriesForSection(currentSopDept)];
           pillsHtml += `<span class="h-4 w-px bg-brand-border"></span>`;
-          pillsHtml += cats.map(c => `
-            <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
-              currentCategory === c.toLowerCase() ? 'bg-brand-rust text-white shadow-2xs' : 'bg-brand-cream/80 border border-brand-border text-brand-forest hover:bg-brand-cream'
-            }">${c}</button>
-          `).join('');
+          cats.forEach(c => {
+            pillsHtml += `
+              <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+                currentCategory === c.toLowerCase()
+                  ? 'bg-brand-rust text-white shadow-2xs'
+                  : 'bg-brand-cream/80 border border-brand-border text-brand-forest hover:bg-brand-cream'
+              }">${c}</button>
+            `;
+          });
         }
       } else if (window.currentSection === 'recipes') {
         pillsHtml += `
@@ -1963,17 +1950,50 @@
             }">${dept.label}</button>
           `;
         });
+        if (currentDepartment) {
+          const activeDeptObj = RECIPE_DEPARTMENTS.find(d => d.id === currentDepartment);
+          const deptCats = activeDeptObj ? activeDeptObj.categories : [];
+          pillsHtml += `<span class="h-4 w-px bg-brand-border"></span>`;
+          deptCats.forEach(c => {
+            pillsHtml += `
+              <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+                currentCategory === c.toLowerCase()
+                  ? 'bg-brand-rust text-white shadow-2xs'
+                  : 'bg-brand-cream/80 border border-brand-border text-brand-forest hover:bg-brand-cream'
+              }">${c}</button>
+            `;
+          });
+        }
+        if (currentSubGroup) {
+          pillsHtml += `
+            <span class="h-4 w-px bg-brand-border"></span>
+            <button type="button" onclick="backToSubGroups()" class="px-2.5 py-1 rounded-full text-xs font-black bg-brand-terracotta text-white flex items-center gap-1 shadow-2xs">
+              <i class="ph-bold ph-folder-open text-xs"></i>
+              <span>${currentSubGroup.replace(/^0\.\s*/, '')}</span>
+            </button>
+          `;
+        }
       }
 
-      pillsHtml += `
-        <span class="h-4 w-px bg-brand-border"></span>
-        <button type="button" onclick="toggleArchivedFilter()" class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${
-          showArchivedSpecs ? 'bg-stone-800 text-white shadow-2xs' : 'bg-white border border-brand-border text-brand-forest/75 hover:bg-brand-cream'
-        }">
-          <i class="ph-bold ph-archive text-xs"></i>
-          <span>${showArchivedSpecs ? 'Viewing Archive' : 'Archive'}</span>
-        </button>
-      `;
+      const archivedCount = (window.specs || []).filter(s => {
+        if (!s.archived) return false;
+        if (window.currentSection === 'sops') return isSopSpec(s);
+        return s.section === window.currentSection;
+      }).length;
+
+      if (archivedCount > 0 || showArchivedSpecs) {
+        pillsHtml += `
+          <span class="h-4 w-px bg-brand-border"></span>
+          <button type="button" onclick="toggleArchivedFilter()" class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${
+            showArchivedSpecs
+              ? 'bg-stone-800 text-white shadow-2xs'
+              : 'bg-white border border-brand-border text-brand-forest/75 hover:bg-brand-cream'
+          }">
+            <i class="ph-bold ph-archive text-xs"></i>
+            <span>Archive (${archivedCount})</span>
+          </button>
+        `;
+      }
 
       el.innerHTML = pillsHtml;
     }
@@ -2005,6 +2025,55 @@
     }
 
     function getSubGroupMeta(subName, groupItems) {
+      const lower = (subName || '').toLowerCase();
+      if (lower.includes('base a') || lower.includes('golden')) {
+        return {
+          label: 'Base A — Golden Vanilla',
+          badge: '30L Mixer • 60 Cookies',
+          desc: '8,745g Master Dough (3x 2,915g tubs of 20) + fillings & variations',
+          masterMatch: it => it.id === 'nyc-master-base-a'
+        };
+      }
+      if (lower.includes('base b') || lower.includes('cocoa')) {
+        return {
+          label: 'Base B — Dark Cocoa',
+          badge: '30L Mixer • 60 Cookies',
+          desc: '8,745g Master Dough (3x 2,915g tubs of 20) + fillings & variations',
+          masterMatch: it => it.id === 'nyc-master-base-b'
+        };
+      }
+      if (lower.includes('base c') || lower.includes('red velvet')) {
+        return {
+          label: 'Base C — Red Velvet',
+          badge: '30L Mixer • 60 Cookies',
+          desc: '8,745g Master Dough (3x 2,915g tubs of 20) + fillings & variations',
+          masterMatch: it => it.id === 'nyc-master-base-c'
+        };
+      }
+      if (lower.includes('base d') || lower.includes('spiced') || lower.includes('pumpkin')) {
+        return {
+          label: 'Base D — Spiced Pumpkin & Ginger',
+          badge: '30L Mixer • 60 Cookies',
+          desc: '8,940g Master Dough (3x 2,980g tubs of 20) + fillings & variations',
+          masterMatch: it => it.id === 'nyc-master-base-d'
+        };
+      }
+      if (lower.includes('specialty') || lower.includes('protein') || lower.includes('gf')) {
+        return {
+          label: 'Specialty / Protein / GF / Dubai Slab',
+          badge: 'Standalone Specs',
+          desc: 'Protein cookies, Gluten-Free dough & XL Dubai Pistachio Kataifi slab',
+          masterMatch: () => false
+        };
+      }
+      if (lower.includes('cookie pie')) {
+        return {
+          label: 'Cookie Pies (Master Base + Fillings)',
+          badge: '35x24x5cm Pan • 12 Slices',
+          desc: '2.50kg Master Base Dough (scale 4x = 10kg 30L mixer) + pie fillings',
+          masterMatch: it => it.id === 'cookie-pie-master-base'
+        };
+      }
       const clean = (subName || 'General').replace(/^0\.\s*/, '');
       return {
         label: clean,
@@ -2012,6 +2081,24 @@
         desc: 'Open sub-group specs',
         masterMatch: it => (it.subCategory || '').startsWith('0. Master')
       };
+    }
+
+    async function quickDeleteSpecById(specId, event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      if (!isManager) return;
+      const target = (window.specs || []).find(s => s.id === specId);
+      if (!target) return;
+      window.specs = (window.specs || []).filter(s => s.id !== specId);
+      saveToStorage(STORAGE_KEYS.specs, window.specs);
+      if (db) {
+        try { await db.collection("lula_specs").doc(specId).delete(); } catch (err) {}
+      }
+      renderCategoryPills();
+      renderCatalog();
+      showToast(`Deleted "${target.title}".`);
     }
 
     function renderCatalog() {
@@ -2110,17 +2197,18 @@
       empty.classList.add('hidden');
       list.classList.remove('hidden');
 
-      const renderRow = (item) => {
+      const renderRow = (item, isMasterPin = false) => {
         const photoCount = Array.isArray(item.photos) ? item.photos.filter(Boolean).length : 0;
         const roster = getRosterForSpec(item);
         const trainedCount = Array.isArray(item.trainedStaff) ? item.trainedStaff.filter(n => roster.includes(n)).length : 0;
         const sopFlag = isSopSpec(item);
+        const displaySub = (item.subCategory || '').replace(/^0\.\s*/, '');
 
         return `
-          <button type="button" onclick="openDetail('${item.id}')" class="w-full bg-white border ${item.archived ? 'border-stone-300 opacity-85' : 'border-brand-border'} rounded-xl hover:border-brand-terracotta px-4 py-3 text-left shadow-2xs hover:shadow-sm transition flex items-center justify-between gap-3 active:scale-[0.995]">
+          <div onclick="openDetail('${item.id}')" role="button" tabindex="0" class="w-full cursor-pointer ${isMasterPin ? 'bg-brand-cream border-2 border-brand-terracotta' : 'bg-white border ' + (item.archived ? 'border-stone-300 opacity-85' : 'border-brand-border')} rounded-xl hover:border-brand-terracotta px-4 py-3 text-left shadow-2xs hover:shadow-sm transition flex items-center justify-between gap-3 active:scale-[0.995]">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="shrink-0 ${item.archived ? 'bg-stone-600 text-white' : 'bg-brand-forest text-brand-cream'} text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide">
-                ${item.archived ? 'ARCHIVED' : (item.category || 'Spec')}
+              <span class="shrink-0 ${isMasterPin ? 'bg-brand-terracotta text-white' : (item.archived ? 'bg-stone-600 text-white' : 'bg-brand-forest text-brand-cream')} text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide">
+                ${isMasterPin ? 'MASTER BASE' : (item.archived ? 'ARCHIVED' : (displaySub || item.category || 'Spec'))}
               </span>
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -2139,13 +2227,204 @@
                   <i class="ph-bold ph-check-circle"></i> ${trainedCount}/${roster.length}
                 </span>
               ` : `<span class="hidden sm:inline text-[11px] font-semibold text-brand-forest/75">${item.baseUnit || ''}</span>`}
+              ${isManager ? `
+                <button type="button" onclick="quickDeleteSpecById('${item.id}', event)" title="Delete item" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 flex items-center justify-center transition">
+                  <i class="ph-bold ph-trash text-xs"></i>
+                </button>
+              ` : ''}
               <i class="ph-bold ph-caret-right text-sm"></i>
             </div>
-          </button>
+          </div>
         `;
       };
 
-      // Recipes root department launcher
+      const renderSingleSubGroupDetail = (subName, allInCat) => {
+        const subItems = allInCat.filter(it => (it.subCategory || '').trim() === subName);
+        const meta = getSubGroupMeta(subName, subItems);
+
+        const masterItems = [];
+        allSectionSpecs.forEach(it => {
+          const isExplicitMaster =
+            meta.masterMatch(it) ||
+            ((it.subCategory || '').trim() === subName && (
+              (it.subCategory || '').startsWith('0. Master') ||
+              (it.title || '').toUpperCase().startsWith('MASTER BASE') ||
+              (it.title || '').toUpperCase().startsWith('MASTER COOKIE PIE')
+            ));
+          if (isExplicitMaster && !masterItems.some(m => m.id === it.id)) {
+            masterItems.push(it);
+          }
+        });
+        const masterIds = new Set(masterItems.map(it => it.id));
+        const fillingItems = subItems
+          .filter(it => !masterIds.has(it.id))
+          .sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+
+        document.getElementById('active-count').textContent = `${fillingItems.length + masterItems.length} specs`;
+
+        return `
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-brand-border p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="backToSubGroups()" class="px-3 py-1.5 rounded-xl bg-brand-forest hover:bg-brand-rust text-brand-cream text-xs font-bold flex items-center gap-1.5 transition">
+                  <i class="ph-bold ph-arrow-left"></i>
+                  <span>All Sub-Groups</span>
+                </button>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base font-black text-brand-forest">${meta.label}</h3>
+                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-brand-cream text-brand-rust border border-brand-border">${meta.badge}</span>
+                  </div>
+                  <p class="text-xs text-brand-forest/70">${meta.desc}</p>
+                </div>
+              </div>
+            </div>
+
+            ${masterItems.length > 0 ? `
+              <div class="sticky top-[96px] z-20 bg-brand-cream/95 backdrop-blur-xs pt-1 pb-2.5 px-1 -mx-1 border-b border-brand-terracotta/30 space-y-1.5 shadow-xs rounded-b-xl">
+                <div class="flex items-center justify-between px-1">
+                  <h4 class="text-[11px] font-black uppercase tracking-wider text-brand-terracotta flex items-center gap-1.5">
+                    <i class="ph-bold ph-push-pin"></i>
+                    <span>Master Base Recipe (Pinned Top — 30L Mixer = 60 Cookies)</span>
+                  </h4>
+                  <span class="text-[10px] font-bold text-brand-rust">Tap to open base mix</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                  ${masterItems.map(m => renderRow(m, true)).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-brand-forest flex items-center gap-1.5">
+                  <i class="ph-bold ph-cookie text-brand-rust"></i>
+                  <span>${masterItems.length > 0 ? 'Innards, Loads & Fillings (20-Cookie Tub Batches — Use 2x / 3x in Modal)' : 'Specs in Sub-Group'}</span>
+                </h4>
+                <span class="text-[11px] font-mono text-brand-forest/60">${fillingItems.length}</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                ${fillingItems.map(f => renderRow(f, false)).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      const renderSubGroupCardsForCategory = (catName, catItems) => {
+        const distinctSubs = [];
+        const seen = new Set();
+        const ORDER = [
+          'Base A (Golden Vanilla)',
+          'Base B (Dark Cocoa)',
+          'Base C (Red Velvet)',
+          'Base D (Spiced Pumpkin & Ginger)',
+          'Specialty / GF / Protein',
+          'Cookie Pie Flavours',
+          '0. Master Cookie Pie Base',
+          'Brownies',
+          'No-Bake',
+          'Loaf Cakes & Sponges',
+          'Puddings'
+        ];
+
+        catItems.forEach(it => {
+          const sc = (it.subCategory || '').trim();
+          if (sc && !sc.startsWith('0. Master') && !seen.has(sc.toLowerCase())) {
+            seen.add(sc.toLowerCase());
+            distinctSubs.push(sc);
+          }
+        });
+
+        distinctSubs.sort((a, b) => {
+          const ia = ORDER.findIndex(o => o.toLowerCase() === a.toLowerCase());
+          const ib = ORDER.findIndex(o => o.toLowerCase() === b.toLowerCase());
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b);
+        });
+
+        if (distinctSubs.length > 0 && !searchQuery) {
+          return `
+            <div class="space-y-3 pt-1">
+              <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1.5">
+                <div class="flex items-center gap-2">
+                  ${currentCategory !== 'all' ? `
+                    <button type="button" onclick="setCategory('all')" class="px-2.5 py-1 rounded-lg bg-brand-cream hover:bg-brand-border text-brand-forest text-xs font-bold flex items-center gap-1 transition">
+                      <i class="ph-bold ph-arrow-left text-xs"></i>
+                      <span>Sections</span>
+                    </button>
+                  ` : ''}
+                  <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">${catName} — Choose Sub-Group</h3>
+                </div>
+                <span class="text-[11px] font-semibold text-brand-forest/65">${distinctSubs.length} sub-groups • ${catItems.length} total specs</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${distinctSubs.map(subName => {
+                  const meta = getSubGroupMeta(subName, catItems);
+                  const countInSub = catItems.filter(it => (it.subCategory || '').trim().toLowerCase() === subName.toLowerCase()).length;
+                  const safeSub = subName.replace(/'/g, "\\'");
+                  return `
+                    <button type="button" onclick="openSubGroup('${safeSub}')" class="bg-white hover:bg-brand-cream/65 border-2 border-brand-border hover:border-brand-terracotta rounded-2xl p-4 text-left shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-3 group active:scale-[0.99]">
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="bg-brand-forest text-brand-cream text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide">${meta.badge}</span>
+                          <span class="text-xs font-black text-brand-terracotta">${countInSub} items</span>
+                        </div>
+                        <h4 class="text-sm font-black text-brand-forest group-hover:text-brand-terracotta transition">${meta.label}</h4>
+                        <p class="text-[11px] text-brand-forest/75 leading-snug">${meta.desc}</p>
+                      </div>
+                      <div class="flex items-center justify-between pt-2 border-t border-brand-border/60 text-xs font-bold text-brand-rust">
+                        <span>Open Base &amp; Fillings</span>
+                        <i class="ph-bold ph-arrow-right group-hover:translate-x-0.5 transition"></i>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        const sorted = [...catItems].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+        return `
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1">
+              <div class="flex items-center gap-2">
+                ${currentCategory !== 'all' && window.currentSection === 'recipes' ? `
+                  <button type="button" onclick="setCategory('all')" class="px-2.5 py-1 rounded-lg bg-brand-cream hover:bg-brand-border text-brand-forest text-xs font-bold flex items-center gap-1 transition">
+                    <i class="ph-bold ph-arrow-left text-xs"></i>
+                    <span>Sections</span>
+                  </button>
+                ` : ''}
+                <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">${catName}</h3>
+              </div>
+              <span class="text-[11px] font-semibold text-brand-forest/60">${sorted.length}</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              ${sorted.map(it => renderRow(it, false)).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      // Level 3: Inside a specific Sub-Group
+      if (currentSubGroup) {
+        const subCategoryItems = allSectionSpecs.filter(
+          it => (it.subCategory || '').trim() === currentSubGroup
+        );
+        if (currentSubGroup === 'Cookie Pie Flavours') {
+          const pieBase = allSectionSpecs.find(it => it.id === 'cookie-pie-master-base');
+          if (pieBase && !subCategoryItems.some(x => x.id === pieBase.id)) {
+            subCategoryItems.unshift({ ...pieBase, subCategory: 'Cookie Pie Flavours' });
+          }
+        }
+        list.innerHTML = renderSingleSubGroupDetail(currentSubGroup, subCategoryItems);
+        return;
+      }
+
+      // Level 1: Recipes root department launcher
       if (window.currentSection === 'recipes' && !currentDepartment && currentCategory === 'all' && !searchQuery && !showArchivedSpecs) {
         document.getElementById('active-count').textContent = `${allSectionSpecs.length} total specs`;
         list.innerHTML = `
@@ -2167,7 +2446,7 @@
                     </div>
                   </div>
                   <div class="flex items-center justify-between pt-3 border-t border-brand-border/70 text-xs font-bold text-brand-rust">
-                    <span>${deptSpecs.length} Specs</span>
+                    <span>${dept.categories.length} Sections • ${deptSpecs.length} Specs</span>
                     <span class="flex items-center gap-1">Open <i class="ph-bold ph-arrow-right"></i></span>
                   </div>
                 </button>
@@ -2178,6 +2457,70 @@
         return;
       }
 
+      // Level 2: Inside a Department
+      if (window.currentSection === 'recipes' && currentDepartment && currentCategory === 'all' && !searchQuery && !showArchivedSpecs) {
+        const deptObj = RECIPE_DEPARTMENTS.find(d => d.id === currentDepartment);
+        const deptCats = new Set(deptObj ? deptObj.categories : []);
+        allSectionSpecs.forEach(s => {
+          if (getDepartmentForCategory(s.category) === currentDepartment && s.category) {
+            deptCats.add(s.category.trim());
+          }
+        });
+        const orderedDeptCats = Array.from(deptCats);
+        document.getElementById('active-count').textContent = `${baseFiltered.length} specs`;
+
+        list.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-brand-border p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="backToDepartments()" class="px-3 py-1.5 rounded-xl bg-brand-forest hover:bg-brand-rust text-brand-cream text-xs font-bold flex items-center gap-1.5 transition">
+                  <i class="ph-bold ph-arrow-left"></i>
+                  <span>All Departments</span>
+                </button>
+                <div>
+                  <h3 class="text-base font-black text-brand-forest uppercase">${deptObj ? deptObj.label : 'Department'} — Sections</h3>
+                  <p class="text-xs text-brand-forest/70">${deptObj ? deptObj.desc : ''}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${orderedDeptCats.map(catName => {
+                const catSpecs = baseFiltered.filter(it => (it.category || '').trim().toLowerCase() === catName.toLowerCase());
+                const safeCat = catName.replace(/'/g, "\\'");
+                const subCount = new Set(catSpecs.map(s => (s.subCategory || '').trim()).filter(sc => sc && !sc.startsWith('0. Master'))).size;
+                return `
+                  <button type="button" onclick="setCategory('${safeCat}')" class="bg-white hover:bg-brand-cream/65 border-2 border-brand-border hover:border-brand-terracotta rounded-2xl p-5 text-left shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4 group active:scale-[0.99]">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="bg-brand-forest text-brand-cream text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide">${deptObj ? deptObj.label : 'Section'}</span>
+                        <span class="text-xs font-black text-brand-terracotta">${catSpecs.length} specs</span>
+                      </div>
+                      <h4 class="text-base font-black text-brand-forest group-hover:text-brand-terracotta transition">${catName}</h4>
+                      <p class="text-[11px] text-brand-forest/75">
+                        ${subCount > 0 ? `${subCount} clickable sub-groups (Master Bases + Fillings)` : (catSpecs.length > 0 ? `View all ${catSpecs.length} recipes in ${catName}` : `Ready for new ${catName} specs (+ Add)`)}
+                      </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60 text-xs font-bold text-brand-rust">
+                      <span>Open ${catName}</span>
+                      <i class="ph-bold ph-arrow-right group-hover:translate-x-0.5 transition"></i>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentCategory !== 'all') {
+        const activeCatLabel = getAllCategoriesForSection(activeTargetSec).find(c => c.toLowerCase() === currentCategory) || currentCategory;
+        document.getElementById('active-count').textContent = `${baseFiltered.length} ${showArchivedSpecs ? 'archived' : 'active'}`;
+        list.innerHTML = renderSubGroupCardsForCategory(activeCatLabel, baseFiltered);
+        return;
+      }
+
       document.getElementById('active-count').textContent = `${baseFiltered.length} ${showArchivedSpecs ? 'archived' : 'active'}`;
       const orderedCategories = getAllCategoriesForSection(activeTargetSec);
       const renderedIds = new Set();
@@ -2185,17 +2528,7 @@
         const groupItems = baseFiltered.filter(it => (it.category || '').trim().toLowerCase() === catName.toLowerCase());
         if (groupItems.length === 0) return '';
         groupItems.forEach(it => renderedIds.add(it.id));
-        return `
-          <div class="space-y-2 pt-1">
-            <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1">
-              <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">${catName}</h3>
-              <span class="text-[11px] font-semibold text-brand-forest/60">${groupItems.length}</span>
-            </div>
-            <div class="flex flex-col gap-2">
-              ${groupItems.map(it => renderRow(it)).join('')}
-            </div>
-          </div>
-        `;
+        return renderSubGroupCardsForCategory(catName, groupItems);
       }).filter(Boolean);
 
       const uncategorized = baseFiltered.filter(it => !renderedIds.has(it.id));
@@ -2490,7 +2823,6 @@
         `).join('');
       }
 
-      // Update Sticky Bottom Order & Minimums Bar
       const baskets = computeSupplierBaskets();
       let totalOrderLines = 0;
       let anyShortfall = false;
@@ -3218,7 +3550,7 @@
           try { await db.collection("lula_config").doc("manager_pin").set({ pin: newPin, updatedAt: Date.now() }, { merge: true }); } catch (err) {}
         }
         closeChangePinModal();
-        showToast('Manager PIN updated to ' + newPin + '.');
+        showToast('Manager PIN updated.');
       } else {
         showToast('Enter exactly 4 numeric digits.', true);
       }
