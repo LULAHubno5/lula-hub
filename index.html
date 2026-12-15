@@ -175,11 +175,11 @@
             <div class="w-11 h-11 rounded-xl bg-brand-cream text-brand-terracotta border border-brand-border flex items-center justify-center text-xl group-hover:scale-105 transition">
               <i class="ph-bold ph-fork-knife"></i>
             </div>
-            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-cream text-brand-rust border border-brand-border">3-Photo Visuals</span>
+            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-cream text-brand-rust border border-brand-border">Kitchen &amp; Barista</span>
           </div>
           <h3 class="text-base font-black text-brand-forest uppercase tracking-wide">Service SOPs</h3>
           <p class="text-xs text-brand-forest/75 mt-1">
-            Breakfast, Brunch, Lunch &amp; Pass cards with 3-step photos &amp; allergens.
+            Kitchen &amp; Barista stations, 3-photo drink/dish specs, specials &amp; archive.
           </p>
         </button>
 
@@ -390,6 +390,9 @@
         <div class="flex items-center gap-2">
           <button type="button" id="modal-edit-btn" onclick="openEditModalForCurrentSpec()" class="hidden bg-brand-forest hover:bg-brand-rust text-brand-cream font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1">
             <i class="ph-bold ph-pencil-simple"></i> Edit Card
+          </button>
+          <button type="button" id="modal-archive-btn" onclick="toggleArchiveCurrentSpec()" class="hidden bg-brand-cream hover:bg-brand-border text-brand-forest border border-brand-border font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1">
+            <i class="ph-bold ph-archive"></i> <span id="modal-archive-label">Archive</span>
           </button>
           <button type="button" id="modal-delete-btn" onclick="deleteCurrentSpec()" class="hidden text-brand-rust hover:text-brand-terracotta font-bold px-2 py-1 rounded hover:bg-brand-cream text-xs transition">
             Delete
@@ -636,7 +639,8 @@
           <div>
             <label class="block font-bold text-brand-forest mb-1">Hub Area</label>
             <select id="import-section" onchange="handleSectionChangeInModal(this.value)" class="w-full bg-brand-cream p-2 rounded-lg border border-brand-border font-bold text-brand-forest">
-              <option value="sops">Service SOPs</option>
+              <option value="sops">Kitchen SOPs</option>
+              <option value="barista_sops">Barista SOPs</option>
               <option value="recipes">Prep &amp; Recipes</option>
             </select>
           </div>
@@ -719,23 +723,45 @@
     }
 
     const STORAGE_KEYS = {
-      specs: 'lula_hub_specs_v7',
+      specs: 'lula_hub_specs_v8',
       stockState: 'lula_hub_stock_state_v2',
       haccp: 'lula_hub_haccp_v1',
       pin: 'lula_hub_pin_v1',
-      roster: 'lula_hub_roster_v1'
+      kitchenRoster: 'lula_hub_kitchen_roster_v1',
+      baristaRoster: 'lula_hub_barista_roster_v1'
     };
 
     const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const STORAGE_ZONES = ['Fridges', 'Freezers', 'Dry Store & Chem', 'Barista & Drinks'];
-    const DEFAULT_TRAINING_ROSTER = ['Craig', 'Jen', 'Sam'];
-    let trainingRoster = loadFromStorage(STORAGE_KEYS.roster, DEFAULT_TRAINING_ROSTER);
+    const DEFAULT_KITCHEN_ROSTER = ['Craig', 'Jen', 'Sam'];
+    const DEFAULT_BARISTA_ROSTER = ['Head Barista', 'Sam'];
+    let kitchenRoster = loadFromStorage(STORAGE_KEYS.kitchenRoster, DEFAULT_KITCHEN_ROSTER);
+    let baristaRoster = loadFromStorage(STORAGE_KEYS.baristaRoster, DEFAULT_BARISTA_ROSTER);
 
     const DEFAULT_CATEGORIES = {
-      recipes: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs', 'Bakes', 'NYC Cookies', 'Cookie Pies', 'House Syrups & Cold Foams', 'Espresso & Iced', 'Matcha & Specialty', 'Cocktails & Booze'],
-      sops: ['Breakfast', 'Brunch', 'Lunch', 'Sides & Garnishes'],
-      barista: ['Espresso & Iced', 'Matcha & Specialty', 'House Syrups & Cold Foams', 'Cocktails & Booze']
+      recipes: ['Main Recipes', 'Sauces & Dressings', 'Bread & Doughs', 'Bakes', 'NYC Cookies', 'Cookie Pies', 'House Syrups & Cold Foams'],
+      sops: ['Breakfast', 'Brunch', 'Lunch', 'Sides & Garnishes', 'Kitchen Specials'],
+      barista_sops: ['Espresso & Hot Drinks', 'Iced & Cold Brew', 'Matcha & Specialty', 'Barista Specials']
     };
+
+    const SOP_DEPARTMENTS = [
+      {
+        id: 'kitchen_sops',
+        sectionKey: 'sops',
+        label: 'Kitchen SOPs',
+        badge: 'Hot Line • Brunch • Specials',
+        icon: 'ph-fork-knife',
+        desc: 'Breakfast, Brunch, Lunch, Kitchen Specials & Pass plating cards.'
+      },
+      {
+        id: 'barista_sops',
+        sectionKey: 'barista_sops',
+        label: 'Barista SOPs',
+        badge: 'Espresso • Iced • Matcha • Specials',
+        icon: 'ph-coffee',
+        desc: 'Espresso calibration, iced builds, matcha ratios & seasonal drink specials.'
+      }
+    ];
 
     const RECIPE_DEPARTMENTS = [
       {
@@ -756,11 +782,11 @@
       },
       {
         id: 'bar',
-        label: 'LULA Bar',
-        badge: 'Barista • Syrups • Drinks',
-        icon: 'ph-coffee',
-        desc: 'House Syrups & Cold Foams, Espresso & Iced, Matcha & Cocktails.',
-        categories: ['House Syrups & Cold Foams', 'Espresso & Iced', 'Matcha & Specialty', 'Cocktails & Booze']
+        label: 'LULA Bar Prep',
+        badge: 'Batch Syrups & Cold Foams',
+        icon: 'ph-drop',
+        desc: 'House Syrups, Fruit Mixes, Concentrates & Cold Foam base batches.',
+        categories: ['House Syrups & Cold Foams']
       }
     ];
 
@@ -963,6 +989,60 @@
           'Final Pass Check: Slice cleanly, check allergen ticket flags, garnish right before pass, and wipe plate rims.'
         ],
         timestamp: 1732300001000
+      },
+
+      // ==================== BARISTA SOPs (ESPRESSO, ICED, MATCHA & SPECIALS) ====================
+      {
+        id: 'sop-barista-espresso-dial',
+        title: 'House Espresso Calibration & Milk Texturing',
+        section: 'barista_sops',
+        category: 'Espresso & Hot Drinks',
+        baseUnit: '1 Double Shot (36g–38g Yield)',
+        allergens: 'Dairy (Whole Milk) / Oats (MOMA Oat)',
+        probeTemp: 'Steamed Milk: 60°C–65°C Max',
+        targetTime: '27–30 Secs Extraction | 93°C Boiler',
+        shelfLife: 'Serve Immediately (<45s Shot Window)',
+        stepLabels: ['1. Dose & Tamp (18.5g)', '2. Espresso Extraction (28s)', '3. Microfoam Pour & Pass'],
+        photos: ['', '', ''],
+        trainedStaff: ['Sam'],
+        ingredients: [
+          { name: 'House Espresso Beans (Dry Dose)', amount: '18.5g', unit: '' },
+          { name: 'Liquid Espresso Yield (Double)', amount: '37g', unit: '' },
+          { name: 'Cold Whole Milk or MOMA Barista Oat (8oz Flat White)', amount: '160ml', unit: '' }
+        ],
+        steps: [
+          'Purge, Dose & Tamp: Purge group head 2s, dose 18.5g ground coffee into dry portafilter, distribute level, and tamp flat.',
+          'Extract Double Shot: Lock in immediately; target 36–38g liquid yield in 27–30 seconds with tiger-striped crema.',
+          'Steam & Pour: Texture cold milk to 60°C–65°C (silky microfoam, zero large bubbles), swirl pitcher, and pour cleanly with latte art to pass.'
+        ],
+        timestamp: 1732300000500
+      },
+      {
+        id: 'sop-barista-iced-strawberry-matcha',
+        title: 'Iced Strawberry Matcha Latte (12oz)',
+        section: 'barista_sops',
+        category: 'Matcha & Specialty',
+        baseUnit: '1x 12oz Iced Cup',
+        allergens: 'Dairy (Milk) / Oats (If Oat Selected)',
+        probeTemp: 'Whisk Water: 75°C–80°C (Never Boiling)',
+        targetTime: '90 Secs Build',
+        shelfLife: 'Make to Order',
+        stepLabels: ['1. Strawberry Puree & Ice Base', '2. Cold Milk Layer', '3. Whisked Matcha Float'],
+        photos: ['', '', ''],
+        trainedStaff: ['Sam'],
+        ingredients: [
+          { name: 'House Strawberry Fruit Mix Syrup', amount: '35ml', unit: '' },
+          { name: 'Ceremonial Matcha Powder (Sieved)', amount: '3g', unit: '' },
+          { name: 'Warm Filtered Water (75°C–80°C)', amount: '35ml', unit: '' },
+          { name: 'Cold Whole Milk or MOMA Oat Milk', amount: '180ml', unit: '' },
+          { name: 'Cubed Ice', amount: '150g', unit: '' }
+        ],
+        steps: [
+          'Cup Base: Dispense 35ml House Strawberry Fruit Mix into the bottom of a 12oz clear cold cup and pack 3/4 full with cubed ice.',
+          'Milk Layer: Pour 180ml cold milk slowly over the ice to create a clean two-tone separation.',
+          'Whisk & Float Matcha: Whisk 3g sieved matcha with 35ml warm water (75°C–80°C) in a chawan until frothy, pour gently over the top, and serve with straw.'
+        ],
+        timestamp: 1732300000400
       },
 
       // ==================== PREP & RECIPES (BAKEHOUSE, KITCHEN & BAR) ====================
@@ -1336,6 +1416,8 @@
 
     window.currentSection = 'home';
     let currentDepartment = null;
+    let currentSopDept = null; // null | 'sops' | 'barista_sops'
+    let showArchivedSpecs = false;
     let currentCategory = 'all';
     let currentSubGroup = null;
     let searchQuery = '';
@@ -1429,13 +1511,22 @@
               localStorage.setItem(STORAGE_KEYS.pin, '1404');
               pinDocRef.set({ pin: '1404', updatedAt: Date.now() }, { merge: true }).catch(() => {});
             }
-          }).catch(() => { managerPin = '1404'; });
+          }).catch(() => {
+            managerPin = '1404';
+          });
 
-          // Live sync for training roster
-          db.collection("lula_config").doc("training_roster").onSnapshot((docSnap) => {
-            if (docSnap.exists && Array.isArray(docSnap.data().roster) && docSnap.data().roster.length) {
-              trainingRoster = docSnap.data().roster;
-              saveToStorage(STORAGE_KEYS.roster, trainingRoster);
+          // Live sync for training rosters (Kitchen & Barista)
+          db.collection("lula_config").doc("training_rosters").onSnapshot((docSnap) => {
+            if (docSnap.exists) {
+              const d = docSnap.data();
+              if (Array.isArray(d.kitchen) && d.kitchen.length) {
+                kitchenRoster = d.kitchen;
+                saveToStorage(STORAGE_KEYS.kitchenRoster, kitchenRoster);
+              }
+              if (Array.isArray(d.barista) && d.barista.length) {
+                baristaRoster = d.barista;
+                saveToStorage(STORAGE_KEYS.baristaRoster, baristaRoster);
+              }
               if (currentModalSpec) renderDetailContent();
               renderCatalog();
             }
@@ -1531,12 +1622,22 @@
     function getAllCategoriesForSection(sec) {
       const set = new Set(DEFAULT_CATEGORIES[sec] || []);
       (window.specs || []).forEach(s => {
-        const effectiveSec = (s.section === 'barista') ? 'recipes' : s.section;
+        const effectiveSec = (s.section === 'barista') ? 'barista_sops' : s.section;
         if (effectiveSec === sec && s.category && s.category.trim()) {
           set.add(s.category.trim());
         }
       });
       return Array.from(set);
+    }
+
+    function getRosterForSpec(spec) {
+      const sec = (spec && spec.section === 'barista') ? 'barista_sops' : (spec && spec.section);
+      return sec === 'barista_sops' ? baristaRoster : kitchenRoster;
+    }
+
+    function isSopSpec(spec) {
+      if (!spec) return false;
+      return spec.section === 'sops' || spec.section === 'barista_sops' || spec.section === 'barista';
     }
 
     function getDepartmentForCategory(catName) {
@@ -1567,7 +1668,9 @@
         } else if (line.match(/^Section\s*:\s*/i)) {
           if (isEditingExisting) return;
           let sec = line.replace(/^Section\s*:\s*/i, '').trim().toLowerCase();
-          sec = sec.includes('sop') ? 'sops' : 'recipes';
+          if (sec.includes('barista')) sec = 'barista_sops';
+          else if (sec.includes('sop')) sec = 'sops';
+          else sec = 'recipes';
           document.getElementById('import-section').value = sec;
           updateCategoryDropdown(sec);
           updateSubCategoryDropdown(sec);
@@ -1729,11 +1832,37 @@
     function setSection(sec) {
       window.currentSection = sec;
       currentDepartment = null;
+      currentSopDept = null;
+      showArchivedSpecs = false;
       currentCategory = 'all';
       currentSubGroup = null;
       updateManagerToolbarButtons();
       renderCategoryPills();
       renderActiveView();
+    }
+
+    function openSopDepartment(sopSecKey) {
+      currentSopDept = sopSecKey;
+      showArchivedSpecs = false;
+      currentCategory = 'all';
+      currentSubGroup = null;
+      renderCategoryPills();
+      renderCatalog();
+    }
+
+    function backToSopDepartments() {
+      currentSopDept = null;
+      showArchivedSpecs = false;
+      currentCategory = 'all';
+      currentSubGroup = null;
+      renderCategoryPills();
+      renderCatalog();
+    }
+
+    function toggleArchivedFilter() {
+      showArchivedSpecs = !showArchivedSpecs;
+      renderCategoryPills();
+      renderCatalog();
     }
 
     function openDepartment(deptId) {
@@ -1786,7 +1915,7 @@
 
     function renderCategoryPills() {
       const wrapper = document.getElementById('category-bar-wrapper');
-      const isSpecSection = ['recipes', 'sops', 'barista'].includes(window.currentSection);
+      const isSpecSection = ['recipes', 'sops', 'barista_sops'].includes(window.currentSection);
       if (!isSpecSection) {
         wrapper.classList.add('hidden');
         return;
@@ -1796,7 +1925,28 @@
       const el = document.getElementById('category-pills');
       let pillsHtml = '';
 
-      if (window.currentSection === 'recipes') {
+      if (window.currentSection === 'sops') {
+        pillsHtml += `
+          <button type="button" onclick="backToSopDepartments()" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+            !currentSopDept ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+          }">All Stations</button>
+          <button type="button" onclick="openSopDepartment('sops')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+            currentSopDept === 'sops' ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+          }">Kitchen SOPs</button>
+          <button type="button" onclick="openSopDepartment('barista_sops')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+            currentSopDept === 'barista_sops' ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
+          }">Barista SOPs</button>
+        `;
+        if (currentSopDept) {
+          const cats = ["All", ...getAllCategoriesForSection(currentSopDept)];
+          pillsHtml += `<span class="h-4 w-px bg-brand-border"></span>`;
+          pillsHtml += cats.map(c => `
+            <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+              currentCategory === c.toLowerCase() ? 'bg-brand-rust text-white shadow-2xs' : 'bg-brand-cream/80 border border-brand-border text-brand-forest hover:bg-brand-cream'
+            }">${c}</button>
+          `).join('');
+        }
+      } else if (window.currentSection === 'recipes') {
         pillsHtml += `
           <button type="button" onclick="backToDepartments()" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
             !currentDepartment && currentCategory === 'all'
@@ -1813,24 +1963,17 @@
             }">${dept.label}</button>
           `;
         });
-      } else {
-        const cats = ["All", ...getAllCategoriesForSection(window.currentSection)];
-        pillsHtml += cats.map(c => `
-          <button type="button" onclick="setCategory('${c}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
-            currentCategory === c.toLowerCase() ? 'bg-brand-forest text-brand-cream shadow-2xs' : 'bg-white border border-brand-border text-brand-forest hover:bg-brand-cream'
-          }">${c}</button>
-        `).join('');
       }
 
-      if (currentSubGroup) {
-        pillsHtml += `
-          <span class="h-4 w-px bg-brand-border"></span>
-          <button type="button" onclick="backToSubGroups()" class="px-2.5 py-1 rounded-full text-xs font-black bg-brand-terracotta text-white flex items-center gap-1 shadow-2xs">
-            <i class="ph-bold ph-folder-open text-xs"></i>
-            <span>${currentSubGroup.replace(/^0\.\s*/, '')}</span>
-          </button>
-        `;
-      }
+      pillsHtml += `
+        <span class="h-4 w-px bg-brand-border"></span>
+        <button type="button" onclick="toggleArchivedFilter()" class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${
+          showArchivedSpecs ? 'bg-stone-800 text-white shadow-2xs' : 'bg-white border border-brand-border text-brand-forest/75 hover:bg-brand-cream'
+        }">
+          <i class="ph-bold ph-archive text-xs"></i>
+          <span>${showArchivedSpecs ? 'Viewing Archive' : 'Archive'}</span>
+        </button>
+      `;
 
       el.innerHTML = pillsHtml;
     }
@@ -1875,9 +2018,71 @@
       const list = document.getElementById('catalog-view');
       const empty = document.getElementById('empty-state');
 
+      // Service SOPs root department selector (Kitchen SOPs vs Barista SOPs)
+      if (window.currentSection === 'sops' && !currentSopDept && !searchQuery && !showArchivedSpecs) {
+        const kitchenCount = (window.specs || []).filter(s => s.section === 'sops' && !s.archived).length;
+        const baristaCount = (window.specs || []).filter(s => (s.section === 'barista_sops' || s.section === 'barista') && !s.archived).length;
+        const archivedCount = (window.specs || []).filter(s => isSopSpec(s) && s.archived).length;
+        document.getElementById('active-count').textContent = `${kitchenCount + baristaCount} active SOPs`;
+
+        list.classList.remove('hidden');
+        empty.classList.add('hidden');
+        list.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${SOP_DEPARTMENTS.map(dept => {
+                const count = dept.sectionKey === 'sops' ? kitchenCount : baristaCount;
+                const rosterCount = dept.sectionKey === 'sops' ? kitchenRoster.length : baristaRoster.length;
+                return `
+                  <button type="button" onclick="openSopDepartment('${dept.sectionKey}')" class="bg-white hover:bg-brand-cream/70 border-2 border-brand-border hover:border-brand-terracotta rounded-2xl p-6 text-left shadow-xs hover:shadow-md transition flex flex-col justify-between gap-5 group">
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="w-12 h-12 rounded-xl bg-brand-forest group-hover:bg-brand-terracotta text-brand-cream flex items-center justify-center text-2xl transition">
+                          <i class="ph-bold ${dept.icon}"></i>
+                        </div>
+                        <span class="bg-brand-cream text-brand-rust border border-brand-border text-[10px] font-black uppercase px-2.5 py-1 rounded-full">${dept.badge}</span>
+                      </div>
+                      <div>
+                        <h4 class="text-lg font-black text-brand-forest uppercase tracking-tight">${dept.label}</h4>
+                        <p class="text-xs text-brand-forest/75 mt-1">${dept.desc}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-brand-border/70 text-xs font-bold text-brand-rust">
+                      <span>${count} Active SOPs • ${rosterCount} Team Members</span>
+                      <span class="flex items-center gap-1">Open Station <i class="ph-bold ph-arrow-right"></i></span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${archivedCount > 0 ? `
+              <div class="flex justify-end">
+                <button type="button" onclick="toggleArchivedFilter()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-brand-cream border border-brand-border text-xs font-bold text-brand-forest/80 flex items-center gap-1.5">
+                  <i class="ph-bold ph-archive"></i>
+                  <span>View Archived Specials &amp; Past Dishes (${archivedCount})</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const activeTargetSec = window.currentSection === 'sops' ? (currentSopDept || 'sops') : 'recipes';
+
       const allSectionSpecs = (window.specs || []).filter(item => {
+        if (Boolean(item.archived) !== showArchivedSpecs) return false;
         if (window.currentSection === 'recipes') {
-          return item.section === 'recipes' || item.section === 'barista';
+          return item.section === 'recipes';
+        }
+        if (window.currentSection === 'sops') {
+          if (!currentSopDept && (searchQuery || showArchivedSpecs)) {
+            return isSopSpec(item);
+          }
+          if (currentSopDept === 'barista_sops') {
+            return item.section === 'barista_sops' || item.section === 'barista';
+          }
+          return item.section === 'sops';
         }
         return item.section === window.currentSection;
       });
@@ -1907,14 +2112,15 @@
 
       const renderRow = (item) => {
         const photoCount = Array.isArray(item.photos) ? item.photos.filter(Boolean).length : 0;
-        const trainedCount = Array.isArray(item.trainedStaff) ? item.trainedStaff.length : 0;
-        const isSop = item.section === 'sops';
+        const roster = getRosterForSpec(item);
+        const trainedCount = Array.isArray(item.trainedStaff) ? item.trainedStaff.filter(n => roster.includes(n)).length : 0;
+        const sopFlag = isSopSpec(item);
 
         return `
-          <button type="button" onclick="openDetail('${item.id}')" class="w-full bg-white border border-brand-border rounded-xl hover:border-brand-terracotta px-4 py-3 text-left shadow-2xs hover:shadow-sm transition flex items-center justify-between gap-3 active:scale-[0.995]">
+          <button type="button" onclick="openDetail('${item.id}')" class="w-full bg-white border ${item.archived ? 'border-stone-300 opacity-85' : 'border-brand-border'} rounded-xl hover:border-brand-terracotta px-4 py-3 text-left shadow-2xs hover:shadow-sm transition flex items-center justify-between gap-3 active:scale-[0.995]">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="shrink-0 bg-brand-forest text-brand-cream text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide">
-                ${item.category || 'Spec'}
+              <span class="shrink-0 ${item.archived ? 'bg-stone-600 text-white' : 'bg-brand-forest text-brand-cream'} text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide">
+                ${item.archived ? 'ARCHIVED' : (item.category || 'Spec')}
               </span>
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -1925,12 +2131,12 @@
               </div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0 text-brand-rust">
-              ${isSop ? `
+              ${sopFlag ? `
                 <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${photoCount === 3 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-brand-cream text-brand-forest/70 border border-brand-border'}">
                   <i class="ph-bold ph-camera"></i> ${photoCount}/3
                 </span>
-                <span class="hidden md:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${trainedCount >= trainingRoster.length ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                  <i class="ph-bold ph-check-circle"></i> ${trainedCount}/${trainingRoster.length}
+                <span class="hidden md:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${trainedCount >= roster.length ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+                  <i class="ph-bold ph-check-circle"></i> ${trainedCount}/${roster.length}
                 </span>
               ` : `<span class="hidden sm:inline text-[11px] font-semibold text-brand-forest/75">${item.baseUnit || ''}</span>`}
               <i class="ph-bold ph-caret-right text-sm"></i>
@@ -1940,7 +2146,7 @@
       };
 
       // Recipes root department launcher
-      if (window.currentSection === 'recipes' && !currentDepartment && currentCategory === 'all' && !searchQuery) {
+      if (window.currentSection === 'recipes' && !currentDepartment && currentCategory === 'all' && !searchQuery && !showArchivedSpecs) {
         document.getElementById('active-count').textContent = `${allSectionSpecs.length} total specs`;
         list.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1972,11 +2178,13 @@
         return;
       }
 
-      document.getElementById('active-count').textContent = `${baseFiltered.length} card${baseFiltered.length === 1 ? '' : 's'}`;
-      const orderedCategories = getAllCategoriesForSection(window.currentSection);
+      document.getElementById('active-count').textContent = `${baseFiltered.length} ${showArchivedSpecs ? 'archived' : 'active'}`;
+      const orderedCategories = getAllCategoriesForSection(activeTargetSec);
+      const renderedIds = new Set();
       const blocks = orderedCategories.map(catName => {
         const groupItems = baseFiltered.filter(it => (it.category || '').trim().toLowerCase() === catName.toLowerCase());
         if (groupItems.length === 0) return '';
+        groupItems.forEach(it => renderedIds.add(it.id));
         return `
           <div class="space-y-2 pt-1">
             <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1">
@@ -1989,6 +2197,21 @@
           </div>
         `;
       }).filter(Boolean);
+
+      const uncategorized = baseFiltered.filter(it => !renderedIds.has(it.id));
+      if (uncategorized.length > 0) {
+        blocks.push(`
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between px-1 border-b border-brand-border pb-1">
+              <h3 class="text-xs font-black uppercase tracking-wider text-brand-rust">Other Cards</h3>
+              <span class="text-[11px] font-semibold text-brand-forest/60">${uncategorized.length}</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              ${uncategorized.map(it => renderRow(it)).join('')}
+            </div>
+          </div>
+        `);
+      }
 
       list.innerHTML = blocks.join('');
     }
@@ -2563,12 +2786,17 @@
       document.getElementById('hud-probe-temp').textContent = currentModalSpec.probeTemp || 'Core: ≥75°C';
 
       const editBtn = document.getElementById('modal-edit-btn');
+      const archiveBtn = document.getElementById('modal-archive-btn');
+      const archiveLabel = document.getElementById('modal-archive-label');
       const deleteBtn = document.getElementById('modal-delete-btn');
       if (isManager) {
         editBtn.classList.remove('hidden');
+        archiveBtn.classList.remove('hidden');
+        archiveLabel.textContent = currentModalSpec.archived ? 'Restore Active' : 'Archive';
         deleteBtn.classList.remove('hidden');
       } else {
         editBtn.classList.add('hidden');
+        archiveBtn.classList.add('hidden');
         deleteBtn.classList.add('hidden');
       }
 
@@ -2659,36 +2887,50 @@
     }
 
     async function addTrainingStaffMember() {
-      if (!isManager) return;
+      if (!isManager || !currentModalSpec) return;
       const input = document.getElementById('new-staff-name-input');
       const name = (input.value || '').trim();
       if (!name) return;
-      if (trainingRoster.some(n => n.toLowerCase() === name.toLowerCase())) {
-        showToast(`${name} is already on the roster.`, true);
+      const isBarista = currentModalSpec.section === 'barista_sops' || currentModalSpec.section === 'barista';
+      const activeRoster = isBarista ? baristaRoster : kitchenRoster;
+      if (activeRoster.some(n => n.toLowerCase() === name.toLowerCase())) {
+        showToast(`${name} is already on this roster.`, true);
         return;
       }
-      trainingRoster.push(name);
-      saveToStorage(STORAGE_KEYS.roster, trainingRoster);
+      activeRoster.push(name);
+      saveToStorage(isBarista ? STORAGE_KEYS.baristaRoster : STORAGE_KEYS.kitchenRoster, activeRoster);
       input.value = '';
-      if (currentModalSpec) renderDetailContent();
+      renderDetailContent();
       renderCatalog();
       if (db) {
-        db.collection('lula_config').doc('training_roster').set({ roster: trainingRoster, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+        db.collection('lula_config').doc('training_rosters').set({
+          kitchen: kitchenRoster,
+          barista: baristaRoster,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
       }
-      showToast(`Added ${name} to training roster.`);
+      showToast(`Added ${name} to ${isBarista ? 'Barista' : 'Kitchen'} roster.`);
     }
 
     async function removeTrainingStaffMember(name) {
-      if (!isManager) return;
-      if (trainingRoster.length <= 1) {
+      if (!isManager || !currentModalSpec) return;
+      const isBarista = currentModalSpec.section === 'barista_sops' || currentModalSpec.section === 'barista';
+      const activeRoster = isBarista ? baristaRoster : kitchenRoster;
+      if (activeRoster.length <= 1) {
         showToast('Keep at least 1 team member on the roster.', true);
         return;
       }
-      trainingRoster = trainingRoster.filter(n => n !== name);
-      saveToStorage(STORAGE_KEYS.roster, trainingRoster);
+      if (isBarista) {
+        baristaRoster = baristaRoster.filter(n => n !== name);
+        saveToStorage(STORAGE_KEYS.baristaRoster, baristaRoster);
+      } else {
+        kitchenRoster = kitchenRoster.filter(n => n !== name);
+        saveToStorage(STORAGE_KEYS.kitchenRoster, kitchenRoster);
+      }
 
       window.specs = (window.specs || []).map(spec => {
-        if (Array.isArray(spec.trainedStaff) && spec.trainedStaff.includes(name)) {
+        const specIsBarista = spec.section === 'barista_sops' || spec.section === 'barista';
+        if (specIsBarista === isBarista && Array.isArray(spec.trainedStaff) && spec.trainedStaff.includes(name)) {
           const cleaned = spec.trainedStaff.filter(n => n !== name);
           if (db) {
             db.collection('lula_specs').doc(spec.id).set({ trainedStaff: cleaned }, { merge: true }).catch(() => {});
@@ -2699,15 +2941,31 @@
       });
       saveToStorage(STORAGE_KEYS.specs, window.specs);
 
-      if (currentModalSpec) {
-        currentModalSpec = (window.specs || []).find(s => s.id === currentModalSpec.id) || currentModalSpec;
-        renderDetailContent();
-      }
+      currentModalSpec = (window.specs || []).find(s => s.id === currentModalSpec.id) || currentModalSpec;
+      renderDetailContent();
       renderCatalog();
       if (db) {
-        db.collection('lula_config').doc('training_roster').set({ roster: trainingRoster, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+        db.collection('lula_config').doc('training_rosters').set({
+          kitchen: kitchenRoster,
+          barista: baristaRoster,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
       }
-      showToast(`Removed ${name} from training roster.`);
+      showToast(`Removed ${name} from ${isBarista ? 'Barista' : 'Kitchen'} roster.`);
+    }
+
+    async function toggleArchiveCurrentSpec() {
+      if (!currentModalSpec || !isManager) return;
+      const nextArchived = !Boolean(currentModalSpec.archived);
+      currentModalSpec.archived = nextArchived;
+      window.specs = (window.specs || []).map(s => s.id === currentModalSpec.id ? currentModalSpec : s);
+      saveToStorage(STORAGE_KEYS.specs, window.specs);
+      if (db) {
+        db.collection('lula_specs').doc(currentModalSpec.id).set({ archived: nextArchived }, { merge: true }).catch(() => {});
+      }
+      closeDetailModal();
+      renderCatalog();
+      showToast(nextArchived ? `Moved "${currentModalSpec.title}" to Archive.` : `Restored "${currentModalSpec.title}" to Active.`);
     }
 
     function scaleMethodText(stepText, scale) {
@@ -2727,7 +2985,9 @@
       const scaleEl = document.getElementById('modal-scale-controls');
       const body = document.getElementById('modal-body-content');
       const baseUnit = currentModalSpec.baseUnit || '1x Batch';
-      const isSop = currentModalSpec.section === 'sops';
+      const isSop = isSopSpec(currentModalSpec);
+      const isBaristaSop = currentModalSpec.section === 'barista_sops' || currentModalSpec.section === 'barista';
+      const activeRoster = getRosterForSpec(currentModalSpec);
 
       if (isSop) {
         scaleEl.innerHTML = '';
@@ -2785,19 +3045,19 @@
             <div>
               <h4 class="text-xs font-black uppercase tracking-wider text-brand-forest flex items-center gap-1.5">
                 <i class="ph-bold ph-shield-check text-brand-terracotta"></i>
-                <span>Manager Training Sign-Off</span>
+                <span>${isBaristaSop ? 'Barista' : 'Kitchen'} Training Sign-Off</span>
               </h4>
-              <p class="text-[11px] text-brand-forest/70">${isManager ? 'Manager Unlocked: Tap a pill to toggle Red / Green, or add/remove staff.' : 'View Only: Unlock Manager Mode to sign off staff on this dish.'}</p>
+              <p class="text-[11px] text-brand-forest/70">${isManager ? 'Manager Unlocked: Tap a pill to toggle Red / Green, or add/remove team members.' : 'View Only: Unlock Manager Mode to sign off staff.'}</p>
             </div>
             ${isManager ? `
               <div class="flex items-center gap-1.5">
-                <input type="text" id="new-staff-name-input" placeholder="Add staff..." class="px-2.5 py-1 rounded-lg bg-brand-cream border border-brand-border text-xs font-bold text-brand-forest w-28 outline-none focus:border-brand-terracotta" />
+                <input type="text" id="new-staff-name-input" placeholder="Add ${isBaristaSop ? 'barista' : 'chef'}..." class="px-2.5 py-1 rounded-lg bg-brand-cream border border-brand-border text-xs font-bold text-brand-forest w-28 outline-none focus:border-brand-terracotta" />
                 <button type="button" onclick="addTrainingStaffMember()" class="px-2.5 py-1 rounded-lg bg-brand-forest hover:bg-brand-rust text-brand-cream text-xs font-bold transition">+ Add</button>
               </div>
             ` : ''}
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            ${trainingRoster.map(name => {
+            ${activeRoster.map(name => {
               const signed = trainedStaff.includes(name);
               return `
                 <div class="inline-flex items-center rounded-xl overflow-hidden border ${signed ? 'border-emerald-700' : 'border-rose-700'} shadow-2xs">
@@ -2813,7 +3073,7 @@
                     <i class="ph-bold ${signed ? 'ph-check-circle' : 'ph-x-circle'}"></i>
                     <span>${name}: ${signed ? 'PASSED' : 'PENDING'}</span>
                   </button>
-                  ${isManager && trainingRoster.length > 1 ? `
+                  ${isManager && activeRoster.length > 1 ? `
                     <button
                       type="button"
                       onclick="removeTrainingStaffMember('${name.replace(/'/g, "\\'")}')"
@@ -2895,7 +3155,9 @@
       document.getElementById('form-modal-subheading').textContent = "Update weights, steps, allergens, or timings";
       document.getElementById('edit-spec-id').value = currentModalSpec.id;
 
-      const sec = currentModalSpec.section === 'sops' ? 'sops' : 'recipes';
+      const sec = (currentModalSpec.section === 'barista_sops' || currentModalSpec.section === 'barista')
+        ? 'barista_sops'
+        : (currentModalSpec.section === 'sops' ? 'sops' : 'recipes');
       document.getElementById('import-section').value = sec;
       updateCategoryDropdown(sec, currentModalSpec.category);
       updateSubCategoryDropdown(sec, currentModalSpec.category, currentModalSpec.subCategory || '');
@@ -3010,7 +3272,9 @@
       document.getElementById('import-title').value = '';
       document.getElementById('import-allergens').value = '';
 
-      const currentSec = window.currentSection === 'recipes' ? 'recipes' : 'sops';
+      const currentSec = window.currentSection === 'recipes'
+        ? 'recipes'
+        : (currentSopDept === 'barista_sops' ? 'barista_sops' : 'sops');
       document.getElementById('import-section').value = currentSec;
       const defaultCat = currentCategory !== 'all'
         ? (getAllCategoriesForSection(currentSec).find(c => c.toLowerCase() === currentCategory) || undefined)
@@ -3018,7 +3282,7 @@
       updateCategoryDropdown(currentSec, defaultCat);
       updateSubCategoryDropdown(currentSec, getSelectedCategoryFromModal(), currentSubGroup || '');
 
-      document.getElementById('import-base-unit').value = currentSec === 'sops' ? '1 Portion' : '1x Base';
+      document.getElementById('import-base-unit').value = currentSec === 'recipes' ? '1x Base' : '1 Portion';
       document.getElementById('import-probe').value = '';
       document.getElementById('import-time').value = '';
       document.getElementById('import-shelf').value = '';
@@ -3070,6 +3334,7 @@
         probeTemp,
         targetTime,
         shelfLife,
+        archived: existingObj ? Boolean(existingObj.archived) : false,
         photos: existingObj && Array.isArray(existingObj.photos) ? existingObj.photos : ['', '', ''],
         stepLabels: existingObj && Array.isArray(existingObj.stepLabels) ? existingObj.stepLabels : ['1. Prep / Tray Load', '2. Cook / Assembly', '3. Final Pass Plating'],
         trainedStaff: existingObj && Array.isArray(existingObj.trainedStaff) ? existingObj.trainedStaff : [],
@@ -3089,7 +3354,14 @@
       isSavingSpec = false;
 
       closeImportModal();
-      setSection(sec);
+      if (sec === 'barista_sops') {
+        window.currentSection = 'sops';
+        currentSopDept = 'barista_sops';
+        renderCategoryPills();
+        renderActiveView();
+      } else {
+        setSection(sec);
+      }
       showToast(editId ? `Updated "${title}".` : `Saved "${title}" to ${cat}.`);
     }
 
